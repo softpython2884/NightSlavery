@@ -108,6 +108,21 @@ public final class CageLogic {
         }
     }
 
+    /** Le PROPRIÉTAIRE de l'occupant le SORT de la cage (reste prisonnier). */
+    public static boolean ejectByOwner(ServerLevel level, BlockPos lowerPos, CageBlockEntity cage, ServerPlayer player) {
+        if (cage.isEmpty()) {
+            return false;
+        }
+        ServerPlayer occupant = level.getServer().getPlayerList().getPlayer(cage.getOccupant());
+        if (occupant == null || !CaptiveStateManager.isOwnedBy(occupant, player)) {
+            return false;
+        }
+        cage.setOccupant(null);
+        occupant.teleportTo(lowerPos.getX() + 0.5, lowerPos.getY() + 1.0, lowerPos.getZ() + 0.5);
+        player.displayClientMessage(Component.translatable("slavemc.message.cage_ejected", occupant.getName()), true);
+        return true;
+    }
+
     /** Ouvre la cage avec la clé de l'occupant → le libère. Mauvaise clé = verrouillé. */
     public static boolean releaseWithKey(ServerLevel level, CageBlockEntity cage, ServerPlayer player, ItemStack key) {
         if (cage.isEmpty()) {

@@ -153,7 +153,10 @@ public class CageBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (!cage.isEmpty()) {
-            player.displayClientMessage(Component.translatable("slavemc.message.cage_occupied"), true);
+            // Le proprio de l'occupant le sort ; sinon c'est verrouillé (clé ou lime).
+            if (!CageLogic.ejectByOwner(level, lower, cage, player)) {
+                player.displayClientMessage(Component.translatable("slavemc.message.cage_locked"), true);
+            }
             return InteractionResult.SUCCESS;
         }
         // Accroupi + clic droit : enferme le prisonnier le plus proche, sinon entre soi-même.

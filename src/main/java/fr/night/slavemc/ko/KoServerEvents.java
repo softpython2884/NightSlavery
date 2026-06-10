@@ -5,6 +5,7 @@ import fr.night.slavemc.capture.VillagerCapture;
 import fr.night.slavemc.menu.KoLootMenu;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
+import fr.night.slavemc.restraint.ForcedEquipment;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -102,10 +103,19 @@ public final class KoServerEvents {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> KoManager.sync(newPlayer));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> KoManager.onDisconnect(handler.getPlayer()));
 
-        // Filet de sécurité : si malgré tout un joueur K.O. « meurt », on log (le mixin doit l'empêcher avant).
+        // Mort d'un captif : on RETIRE l'armure/objets liés AVANT les drops pour qu'ils
+        // ne tombent pas au sol (le captif reste captif → rééquipé au respawn).
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+            if (entity instanceof ServerPlayer player && CaptiveStateManager.isCaptive(player)) {
+                ForcedEquipment.strip(player);
+            }
+            return true;
+        });
+
+        // Purge de l'état K.O. après la mort.
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity instanceof ServerPlayer player) {
-                KoManager.onDisconnect(player); // purge l'état au cas où
+                KoManager.onDisconnect(player);
             }
         });
     }

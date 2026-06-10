@@ -1,7 +1,6 @@
 package fr.night.slavemc.capture;
 
 import fr.night.slavemc.SlaveMC;
-import fr.night.slavemc.item.SlaveKeyItem;
 import fr.night.slavemc.ko.KoManager;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.restraint.ForcedEquipment;
@@ -11,7 +10,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
@@ -38,17 +36,12 @@ public final class EnslavementService {
         captive.level().playSound(null, captive.blockPosition(),
                 SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        // 4) La clé de l'esclave au propriétaire
+        // 4) Pas de NOUVELLE clé : le captif avait déjà reçu la sienne à l'enchaînement
+        //    (prisonnier). Elle libère aussi bien un prisonnier qu'un esclave.
         ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
-        ItemStack key = SlaveKeyItem.makeFor(captive);
         if (owner != null) {
-            if (!owner.getInventory().add(key)) {
-                owner.drop(key, false);
-            }
             owner.displayClientMessage(Component.translatable("slavemc.message.enslave_owner",
                     captive.getName()), false);
-        } else {
-            captive.drop(key, false);
         }
         captive.displayClientMessage(Component.translatable("slavemc.message.enslave_target",
                 owner != null ? owner.getName() : Component.literal("?")), false);
