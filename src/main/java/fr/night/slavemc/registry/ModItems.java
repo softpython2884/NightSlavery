@@ -4,6 +4,7 @@ import fr.night.slavemc.SlaveMC;
 import fr.night.slavemc.item.IronChainLeashItem;
 import fr.night.slavemc.item.SlaveChainsItem;
 import fr.night.slavemc.item.SlaveKeyItem;
+import fr.night.slavemc.item.SlaveScepterItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -27,7 +28,7 @@ public final class ModItems {
             SlaveKeyItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
     public static final Item SLAVE_SCEPTER = register("slave_scepter",
-            Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+            SlaveScepterItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 
     /** Matraque de capture — assomme un joueur affaibli au lieu de le blesser (logique dans KoServerEvents). */
     public static final Item MATRAQUE = register("matraque",

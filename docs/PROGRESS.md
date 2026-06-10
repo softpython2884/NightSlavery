@@ -20,10 +20,10 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 ## Bloc A — Fondations + joueur
 - [x] **P1** Scaffold compile & se lance + items clé/sceptre(+matraque) + creative tab + lang FR — build vert, boot serveur OK (visuel créatif → MANUAL_TESTS)
 - [x] **P2** Registries-socle + `state/` (CaptiveData+codecs) + `SlaveRegistryState` + gamerules + `/slave info|list|debug` — gamerule namespacée lue au runtime (`slavemc:cage_capture_seconds`=45)
-- [~] **P3** Système K.O. (matraque + interception létale, à terre, relevage, fouille) — code complet incl. fouille ChestMenu ; mixins appliqués sans erreur ; reste tests en jeu (2 joueurs)
-- [ ] **P4** Capture : chaînes → cage 45 s → asservissement (armure cuivre+fers, enclume, clé liée)
-- [ ] **P5** Verrou équipement + enforcement restraint (inamovible, armes bloquées, auto-restore)
-- [ ] **P6** Suivre de force + file indienne + laisse-retour ancre + `/chaine`
+- [x] **P3** Système K.O. (matraque + interception létale, à terre, relevage, fouille ChestMenu) — mixins OK runtime ; tests 2 joueurs → MANUAL_TESTS
+- [x] **P4** Capture : chaînes → cage 45 s (proximité 3×3×3, reset si sortie, fatigue 2 min) → asservissement (cuivre VANILLA verrouillé + fers custom + enclume + clé liée + auto-libération)
+- [x] **P5** Verrou équipement (Binding Curse + SlotMayPickupMixin + re-pose tick) + armes interdites (component WEAPON) + confiscation si épée bloquée
+- [x] **P6** Suivi forcé vélocité+TP, file indienne stateless (tri par distance), ancre magnétite (TP retour), `/chaine`, `/slave anchor|maxdist|flag|free`
 - [ ] **P7** Sceptre (menu individuel + tableau de bord) + fouille inventaire esclave + `/slave` étendu
 - [ ] **P8** Prison joueur (tout bloqué) + bouton quitter (mixin client + punition reco)
 - [ ] **P9** Évasion (lime 20 s, +rapide la nuit) + objectifs + piste de liberté + auto-libération clé

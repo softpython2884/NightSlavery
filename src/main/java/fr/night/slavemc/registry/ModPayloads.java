@@ -1,8 +1,12 @@
 package fr.night.slavemc.registry;
 
 import fr.night.slavemc.ko.KoManager;
+import fr.night.slavemc.net.ScepterServerHandler;
 import fr.night.slavemc.net.payload.KoRecoverC2SPayload;
 import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
+import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
+import fr.night.slavemc.net.payload.ScepterActionC2SPayload;
+import fr.night.slavemc.net.payload.ScepterDashboardS2CPayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -17,12 +21,17 @@ public final class ModPayloads {
     public static void init() {
         // --- Types S2C ---
         PayloadTypeRegistry.playS2C().register(KoStateSyncS2CPayload.TYPE, KoStateSyncS2CPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenScepterMenuS2CPayload.TYPE, OpenScepterMenuS2CPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(ScepterDashboardS2CPayload.TYPE, ScepterDashboardS2CPayload.STREAM_CODEC);
 
         // --- Types C2S ---
         PayloadTypeRegistry.playC2S().register(KoRecoverC2SPayload.TYPE, KoRecoverC2SPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(ScepterActionC2SPayload.TYPE, ScepterActionC2SPayload.STREAM_CODEC);
 
         // --- Handlers serveur (exécutés sur le thread serveur) ---
         ServerPlayNetworking.registerGlobalReceiver(KoRecoverC2SPayload.TYPE, (payload, context) ->
                 KoManager.tryRecover(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ScepterActionC2SPayload.TYPE, (payload, context) ->
+                ScepterServerHandler.handle(payload, context.player()));
     }
 }

@@ -20,4 +20,22 @@ Format : `[ ]` à tester · `[x]` validé · `[!]` bug constaté (décris-le en 
 - [ ] **Fouille** : clic droit MAIN VIDE sur le joueur à terre → coffre 9×4 avec son inventaire ; on peut prendre/poser ; le menu se ferme si la cible se relève ou si tu t'éloignes ; `gamerule slavemc:allow_ko_looting false` la désactive.
 - [ ] Un joueur K.O. ne peut ni bouger, ni frapper, ni utiliser d'items.
 
+## P4 — Capture complète (2 joueurs)
+- [ ] Joueur B à ≤3 cœurs → matraque → K.O. → clic droit avec **Chaînes d'esclave** → message « enchaîné ».
+- [ ] Pousser B contre des blocs de **Cage** : compte à rebours 45 s en barre d'action (des deux côtés) ; s'il s'éloigne, ça repart de zéro ; Fatigue de minage 2 min en cage.
+- [ ] À 0 : **bruit d'enclume**, B reçoit plastron+jambières cuivre (maudits, incassables) + **Fers d'esclave** aux pieds, SON armure d'origine revient dans son inventaire, A reçoit la **Clé de l'esclave : B**.
+- [ ] B a Lenteur permanente (boulet) ; il peut casser/poser des blocs (esclave non enchaîné) mais PAS attaquer avec une arme.
+- [ ] Test rapide solo : `/slave debug enslave <toi>` fait tout d'un coup.
+
+## P5 — Verrou (en tant qu'esclave)
+- [ ] Impossible de retirer plastron/jambières/fers dans l'inventaire (clic, shift-clic).
+- [ ] Si un admin les supprime (`/clear`), ils **reviennent** en ~0,5 s.
+- [ ] `slave flag <toi> epee true` → toute arme prise en main est confisquée (retour inventaire).
+- [ ] Clé : A clic droit B avec la clé → B libéré (armure forcée disparaît). B vole la clé et clic droit dans le vide → **auto-libération**.
+
+## P6 — Laisse & ancre (2-3 joueurs)
+- [ ] A : **Chaîne en fer** clic droit sur son esclave B → B est traîné si A s'éloigne (>4 blocs), téléporté si très loin ; `/chaine` fait pareil.
+- [ ] Avec 2 esclaves enchaînés : **file indienne** (le 2e suit le 1er).
+- [ ] Poser une **Magnétite**, `/slave anchor set B <x y z>` puis `/slave anchor radius B 10` : si B sort du rayon → téléporté au bloc avec le message « La magnétite vous rappelle… ».
+
 *(les sections suivantes seront ajoutées au fil des phases)*
