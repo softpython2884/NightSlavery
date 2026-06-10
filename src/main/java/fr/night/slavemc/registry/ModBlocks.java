@@ -24,12 +24,13 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 
-    /** Cage de capture/détention — métal, longue à casser, résiste aux explosions. */
+    /** Cage de capture/détention — métal, longue à casser, résiste aux explosions, barreaux ajourés. */
     public static final Block CAGE = register("cage", CageBlock::new,
             BlockBehaviour.Properties.of()
                     .strength(5.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL));
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     /** Magnétite : bloc d'ancrage — centre de zone (laisse-retour des captifs, zones de travail). */
     public static final Block MAGNETITE = register("magnetite", Block::new,

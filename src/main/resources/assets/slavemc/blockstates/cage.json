@@ -1,7 +1,6 @@
 {
   "variants": {
-    "": {
-      "model": "slavemc:block/cage"
-    }
+    "half=lower": { "model": "slavemc:block/cage_lower" },
+    "half=upper": { "model": "slavemc:block/cage_upper" }
   }
 }

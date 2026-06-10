@@ -45,6 +45,8 @@ public class SlaveMC implements ModInitializer {
 
         // P4 — blocs (avant les items : l'onglet créatif référence le BlockItem de la cage)
         ModBlocks.init();
+        // rev1.1 — BlockEntities (après les blocs)
+        fr.night.slavemc.registry.ModBlockEntities.init();
 
         // P1 — items de base
         ModItems.init();
