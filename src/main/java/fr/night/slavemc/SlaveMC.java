@@ -73,6 +73,9 @@ public class SlaveMC implements ModInitializer {
         // P9 — objectifs & piste de liberté
         fr.night.slavemc.event.ObjectiveTracker.register();
 
+        // P11 — équipement des gardes (clic droit)
+        fr.night.slavemc.entity.GuardInteractions.register();
+
         LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
     }
 }

@@ -92,6 +92,25 @@
   "slavemc.dashboard.player": "(joueur)",
   "slavemc.dashboard.villager": "(villageois)",
 
+  "slavemc.message.guard_equipped": "Garde équipé : %s",
+  "slavemc.message.worker_panel_soon": "Le panneau d'ouvrier arrive bientôt…",
+  "slavemc.message.prisoner_panel_soon": "Le panneau de prisonnier arrive bientôt…",
+  "slavemc.message.not_managed_villager": "Ce villageois n'a pas de rôle.",
+  "slavemc.message.waypoints_full": "Trop de points de ronde (max 16).",
+  "slavemc.message.waypoint_added": "Point de ronde ajouté (%s au total).",
+
+  "slavemc.screen.guard.title": "Garde : %s",
+  "slavemc.screen.guard.hint": "Clic droit le garde avec une armure/arme pour l'équiper.",
+  "slavemc.btn.guard_mode": "Comportement",
+  "slavemc.btn.add_waypoint": "Ajouter un point de ronde (%s)",
+  "slavemc.btn.clear_waypoints": "Effacer les points de ronde",
+  "slavemc.btn.patrol_loop": "Trajet",
+  "slavemc.loop": "Boucle",
+  "slavemc.pingpong": "Aller-retour",
+  "slavemc.guardmode.stay_immobile": "Immobile",
+  "slavemc.guardmode.retaliate": "Riposte + protège",
+  "slavemc.guardmode.attack_hostiles": "Attaque les monstres"
+
   "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
   "slavemc.menu.ko_loot": "Fouille : %s",
 

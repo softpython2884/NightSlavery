@@ -1,33 +1,54 @@
 package fr.night.slavemc.mixin;
 
 import fr.night.slavemc.entity.ai.JobAccess;
+import fr.night.slavemc.entity.goal.GuardAttackGoal;
+import fr.night.slavemc.entity.goal.GuardPatrolGoal;
+import fr.night.slavemc.entity.goal.GuardTargetingGoal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Pivot de l'IA des villageois captifs (décision d'archi : option B).
+ * Pivot de l'IA des villageois captifs (option B).
  *
- * En 1.21.11 le villageois tourne sur son {@code Brain} (peuplé par
- * registerBrainGoals, tické dans customServerAiStep). Quand le villageois est
- * MANAGÉ (worker/guard/prisoner), on ANNULE customServerAiStep : le cerveau
- * vanilla ne décide plus rien, et nos Goals ajoutés au goalSelector (tické dans
- * Mob.serverAiStep, NON annulé) deviennent autoritaires.
+ * 1.21.11 : le villageois décide via son {@code Brain} (tické dans
+ * customServerAiStep). Quand il est MANAGÉ, on ANNULE customServerAiStep — le
+ * cerveau vanilla se tait — et nos {@code Goal}s (ajoutés au goalSelector, tické
+ * dans Mob.serverAiStep NON annulé) prennent le relais.
  *
- * Un villageois libre n'a pas l'attachment → comportement vanilla 100 % intact.
- * (Les Goals sont injectés au constructeur en P11+, gatés sur JobAccess.)
+ * Installation PARESSEUSE des Goals au 1er tick managé (robuste vis-à-vis des
+ * constructeurs multiples ; côté serveur garanti). Accès aux sélecteurs via
+ * {@link MobGoalsAccessor} (les champs sont hérités de Mob).
  */
 @Mixin(Villager.class)
 public abstract class VillagerMixin {
 
+    @Unique
+    private boolean slavemc$goalsInstalled = false;
+
     @Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
-    private void slavemc$suspendBrainWhenManaged(ServerLevel level, CallbackInfo ci) {
+    private void slavemc$manage(ServerLevel level, CallbackInfo ci) {
         Villager self = (Villager) (Object) this;
-        if (JobAccess.isManaged(self)) {
-            ci.cancel();
+        if (!JobAccess.isManaged(self)) {
+            return;
         }
+        if (!slavemc$goalsInstalled) {
+            slavemc$installGoals(self);
+            slavemc$goalsInstalled = true;
+        }
+        ci.cancel();
+    }
+
+    @Unique
+    private void slavemc$installGoals(Villager self) {
+        MobGoalsAccessor selectors = (MobGoalsAccessor) (Object) self;
+        // Garde (P11-12-13). Ouvrier/prisonnier en P14+.
+        selectors.slavemc$goalSelector().addGoal(3, new GuardAttackGoal(self));
+        selectors.slavemc$goalSelector().addGoal(5, new GuardPatrolGoal(self));
+        selectors.slavemc$targetSelector().addGoal(1, new GuardTargetingGoal(self));
     }
 }
