@@ -130,8 +130,6 @@ public final class SlaveCommand {
                         .then(Commands.literal("villager")
                                 .then(Commands.literal("worker")
                                         .executes(ctx -> debugVillager(ctx, JobRole.WORKER)))
-                                .then(Commands.literal("guard")
-                                        .executes(ctx -> debugVillager(ctx, JobRole.GUARD)))
                                 .then(Commands.literal("prisoner")
                                         .executes(ctx -> debugVillager(ctx, JobRole.PRISONER))))));
     }

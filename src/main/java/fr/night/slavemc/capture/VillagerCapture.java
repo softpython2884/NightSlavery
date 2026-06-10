@@ -17,7 +17,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -28,9 +27,8 @@ import java.util.UUID;
  * Capture des VILLAGEOIS (façon joueurs, décision rev1.1) :
  *  - matraque → assomme (étourdi quelques secondes) ;
  *  - chaînes de prisonnier sur un villageois étourdi → prisonnier ;
- *  - boulet (fers) sur un villageois prisonnier → esclave (ouvrier) ;
- *  - émeraudes en s'ACCROUPISSANT sur un villageois libre → garde (le clic normal
- *    reste le commerce vanilla, pour ne rien casser).
+ *  - boulet (fers) sur un villageois prisonnier → esclave (ouvrier).
+ * (Les GARDES sont délégués au mod GuardVillagers — voir REVISION_1.md.)
  * Le brain du villageois est suspendu par VillagerMixin une fois un rôle posé.
  */
 public final class VillagerCapture {
@@ -38,7 +36,6 @@ public final class VillagerCapture {
     }
 
     private static final int STUN_TICKS = 200;
-    private static final int GUARD_COST = 5;
     private static final Map<UUID, Long> STUNNED = new HashMap<>();
 
     public static void register() {
@@ -52,9 +49,6 @@ public final class VillagerCapture {
             }
             if (held.is(ModItems.FOOT_SHACKLES)) {
                 return tryEnslave(owner, villager, held) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
-            }
-            if (held.is(Items.EMERALD) && owner.isShiftKeyDown()) {
-                return tryHireGuard(owner, villager, held) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
             }
             return InteractionResult.PASS; // laisse le commerce et le reste tranquilles
         });
@@ -117,25 +111,6 @@ public final class VillagerCapture {
         villager.level().playSound(null, villager.blockPosition(),
                 SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 1.0F);
         owner.displayClientMessage(Component.translatable("slavemc.message.villager_enslaved"), true);
-        return true;
-    }
-
-    private static boolean tryHireGuard(ServerPlayer owner, Villager villager, ItemStack emeralds) {
-        if (CaptiveStateManager.isCaptive(villager) || JobAccess.getOrNone(villager).role() != JobRole.NONE) {
-            owner.displayClientMessage(Component.translatable("slavemc.message.villager_busy"), true);
-            return false;
-        }
-        if (emeralds.getCount() < GUARD_COST) {
-            owner.displayClientMessage(Component.translatable("slavemc.message.need_emeralds", GUARD_COST), true);
-            return false;
-        }
-        emeralds.shrink(GUARD_COST);
-        CaptiveStateManager.enslave(villager, owner.getUUID()); // « employé » = appartient au joueur
-        JobAccess.update(villager, d -> d.withRole(JobRole.GUARD));
-        villager.getNavigation().stop();
-        villager.level().playSound(null, villager.blockPosition(),
-                SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 1.0F, 1.0F);
-        owner.displayClientMessage(Component.translatable("slavemc.message.villager_hired"), true);
         return true;
     }
 }

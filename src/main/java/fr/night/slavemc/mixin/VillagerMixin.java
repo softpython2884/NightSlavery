@@ -7,9 +7,6 @@ import fr.night.slavemc.entity.goal.ChopTreeGoal;
 import fr.night.slavemc.entity.goal.DepositGoal;
 import fr.night.slavemc.entity.goal.EatFromSupplyGoal;
 import fr.night.slavemc.entity.goal.FarmGoal;
-import fr.night.slavemc.entity.goal.GuardAttackGoal;
-import fr.night.slavemc.entity.goal.GuardPatrolGoal;
-import fr.night.slavemc.entity.goal.GuardTargetingGoal;
 import fr.night.slavemc.entity.goal.MineGoal;
 import fr.night.slavemc.entity.goal.PrisonerPaceGoal;
 import fr.night.slavemc.entity.goal.ReturnToAnchorGoal;
@@ -65,11 +62,8 @@ public abstract class VillagerMixin {
         selectors.slavemc$goalSelector().addGoal(4, new FarmGoal(self));
         selectors.slavemc$goalSelector().addGoal(4, new ChopTreeGoal(self));
         selectors.slavemc$goalSelector().addGoal(4, new MineGoal(self));
-        // Garde (P11-12-13).
-        selectors.slavemc$goalSelector().addGoal(3, new GuardAttackGoal(self));
-        selectors.slavemc$goalSelector().addGoal(5, new GuardPatrolGoal(self));
+        // Prisonnier + retour à l'ancre. (Les GARDES sont délégués au mod GuardVillagers.)
         selectors.slavemc$goalSelector().addGoal(6, new PrisonerPaceGoal(self));
         selectors.slavemc$goalSelector().addGoal(7, new ReturnToAnchorGoal(self));
-        selectors.slavemc$targetSelector().addGoal(1, new GuardTargetingGoal(self));
     }
 }
