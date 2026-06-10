@@ -4,10 +4,12 @@ import fr.night.slavemc.client.screen.GuardControlScreen;
 import fr.night.slavemc.client.screen.PrisonerControlScreen;
 import fr.night.slavemc.client.screen.ScepterDashboardScreen;
 import fr.night.slavemc.client.screen.ScepterManageScreen;
+import fr.night.slavemc.client.screen.WorkerControlScreen;
 import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
+import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.ScepterDashboardS2CPayload;
 import fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -37,6 +39,9 @@ public final class ClientNetworking {
 
         ClientPlayNetworking.registerGlobalReceiver(OpenPrisonerMenuS2CPayload.TYPE, (payload, context) ->
                 context.client().setScreen(new PrisonerControlScreen(payload)));
+
+        ClientPlayNetworking.registerGlobalReceiver(OpenWorkerMenuS2CPayload.TYPE, (payload, context) ->
+                context.client().setScreen(new WorkerControlScreen(payload)));
 
         // Nettoyage à la déconnexion (changement de serveur/monde)
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.reset());

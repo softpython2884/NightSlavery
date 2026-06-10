@@ -9,7 +9,9 @@ import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
+import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.PrisonerActionC2SPayload;
+import fr.night.slavemc.net.payload.WorkerActionC2SPayload;
 import fr.night.slavemc.net.payload.ScepterActionC2SPayload;
 import fr.night.slavemc.net.payload.ScepterDashboardS2CPayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -32,12 +34,14 @@ public final class ModPayloads {
                 fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(OpenGuardMenuS2CPayload.TYPE, OpenGuardMenuS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(OpenPrisonerMenuS2CPayload.TYPE, OpenPrisonerMenuS2CPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenWorkerMenuS2CPayload.TYPE, OpenWorkerMenuS2CPayload.STREAM_CODEC);
 
         // --- Types C2S ---
         PayloadTypeRegistry.playC2S().register(KoRecoverC2SPayload.TYPE, KoRecoverC2SPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(ScepterActionC2SPayload.TYPE, ScepterActionC2SPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(GuardActionC2SPayload.TYPE, GuardActionC2SPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(PrisonerActionC2SPayload.TYPE, PrisonerActionC2SPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(WorkerActionC2SPayload.TYPE, WorkerActionC2SPayload.STREAM_CODEC);
 
         // --- Handlers serveur (exécutés sur le thread serveur) ---
         ServerPlayNetworking.registerGlobalReceiver(KoRecoverC2SPayload.TYPE, (payload, context) ->
@@ -48,5 +52,7 @@ public final class ModPayloads {
                 VillagerMenuServerHandler.handleGuardAction(payload, context.player()));
         ServerPlayNetworking.registerGlobalReceiver(PrisonerActionC2SPayload.TYPE, (payload, context) ->
                 VillagerMenuServerHandler.handlePrisonerAction(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(WorkerActionC2SPayload.TYPE, (payload, context) ->
+                VillagerMenuServerHandler.handleWorkerAction(payload, context.player()));
     }
 }

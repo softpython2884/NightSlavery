@@ -3,10 +3,13 @@ package fr.night.slavemc.mixin;
 import fr.night.slavemc.entity.PrisonerProduction;
 import fr.night.slavemc.entity.ai.JobAccess;
 import fr.night.slavemc.entity.data.VillagerJobData;
+import fr.night.slavemc.entity.goal.DepositGoal;
+import fr.night.slavemc.entity.goal.EatFromSupplyGoal;
 import fr.night.slavemc.entity.goal.GuardAttackGoal;
 import fr.night.slavemc.entity.goal.GuardPatrolGoal;
 import fr.night.slavemc.entity.goal.GuardTargetingGoal;
 import fr.night.slavemc.entity.goal.PrisonerPaceGoal;
+import fr.night.slavemc.entity.goal.ReturnToAnchorGoal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -53,10 +56,14 @@ public abstract class VillagerMixin {
     @Unique
     private void slavemc$installGoals(Villager self) {
         MobGoalsAccessor selectors = (MobGoalsAccessor) (Object) self;
-        // Garde (P11-12-13). Ouvrier/prisonnier en P14+.
+        // Ouvrier (P16) : manger/déposer = haute priorité ; retour à l'ancre = basse.
+        selectors.slavemc$goalSelector().addGoal(1, new EatFromSupplyGoal(self));
+        selectors.slavemc$goalSelector().addGoal(2, new DepositGoal(self));
+        // Garde (P11-12-13).
         selectors.slavemc$goalSelector().addGoal(3, new GuardAttackGoal(self));
         selectors.slavemc$goalSelector().addGoal(5, new GuardPatrolGoal(self));
         selectors.slavemc$goalSelector().addGoal(6, new PrisonerPaceGoal(self));
+        selectors.slavemc$goalSelector().addGoal(7, new ReturnToAnchorGoal(self));
         selectors.slavemc$targetSelector().addGoal(1, new GuardTargetingGoal(self));
     }
 }

@@ -2,6 +2,7 @@ package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
 import fr.night.slavemc.entity.data.VillagerJobData;
+import fr.night.slavemc.entity.data.WorkerInventory;
 import fr.night.slavemc.state.CaptiveData;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -30,6 +31,12 @@ public final class ModAttachments {
     public static final AttachmentType<VillagerJobData> VILLAGER_JOB = AttachmentRegistry.create(
             SlaveMC.id("villager_job"),
             builder -> builder.persistent(VillagerJobData.CODEC)
+    );
+
+    /** Inventaire interne d'un ouvrier (récoltes en attente de dépôt). */
+    public static final AttachmentType<WorkerInventory> WORKER_INV = AttachmentRegistry.create(
+            SlaveMC.id("worker_inventory"),
+            builder -> builder.initializer(() -> WorkerInventory.EMPTY).persistent(WorkerInventory.CODEC)
     );
 
     public static void init() {

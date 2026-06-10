@@ -4,14 +4,21 @@ import fr.night.slavemc.entity.ai.ContainerHelper;
 import fr.night.slavemc.entity.ai.JobAccess;
 import fr.night.slavemc.entity.data.GuardMode;
 import fr.night.slavemc.entity.data.VillagerJobData;
+import fr.night.slavemc.entity.data.WorkTaskType;
 import fr.night.slavemc.net.payload.GuardActionC2SPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
+import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.PrisonerActionC2SPayload;
+import fr.night.slavemc.net.payload.WorkerActionC2SPayload;
+import fr.night.slavemc.registry.ModBlocks;
+import fr.night.slavemc.registry.ModGameRules;
+import fr.night.slavemc.state.Anchor;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -38,7 +45,7 @@ public final class VillagerMenuServerHandler {
         switch (data.role()) {
             case GUARD -> sendGuardPanel(owner, villager, data);
             case PRISONER -> sendPrisonerPanel(owner, villager, data);
-            case WORKER -> owner.displayClientMessage(Component.translatable("slavemc.message.worker_panel_soon"), true);
+            case WORKER -> sendWorkerPanel(owner, villager, data);
             default -> owner.displayClientMessage(Component.translatable("slavemc.message.not_managed_villager"), true);
         }
     }
@@ -130,6 +137,92 @@ public final class VillagerMenuServerHandler {
             }
         }
         sendPrisonerPanel(owner, villager, JobAccess.getOrNone(villager));
+    }
+
+    // ------------------------------------------------------------------
+    // Ouvrier
+    // ------------------------------------------------------------------
+
+    public static void sendWorkerPanel(ServerPlayer owner, Villager villager, VillagerJobData data) {
+        var captive = CaptiveStateManager.get(villager);
+        int radius = captive.anchor().map(Anchor::radius)
+                .orElseGet(() -> ((ServerLevel) owner.level()).getGameRules().get(ModGameRules.ANCHOR_RADIUS_DEFAULT));
+        ServerPlayNetworking.send(owner, new OpenWorkerMenuS2CPayload(
+                villager.getId(),
+                villager.getName().getString(),
+                (byte) data.taskType().ordinal(),
+                data.energy(),
+                (byte) data.status().ordinal(),
+                data.depositChests().size(),
+                data.supplyChests().size(),
+                radius,
+                captive.anchor().isPresent()));
+    }
+
+    public static void handleWorkerAction(WorkerActionC2SPayload payload, ServerPlayer owner) {
+        Entity entity = owner.level().getEntity(payload.entityId());
+        if (!(entity instanceof Villager villager)) {
+            return;
+        }
+        if (!CaptiveStateManager.isOwnedBy(villager, owner) || !JobAccess.getOrNone(villager).isWorker()) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.not_your_slave"), true);
+            return;
+        }
+        if (owner.distanceTo(villager) > MAX_DISTANCE && payload.action() != WorkerActionC2SPayload.Action.REFRESH) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.too_far"), true);
+            return;
+        }
+        ServerLevel level = (ServerLevel) owner.level();
+        switch (payload.action()) {
+            case SET_ANCHOR_HERE -> {
+                BlockPos below = owner.blockPosition().below();
+                if (!level.getBlockState(below).is(ModBlocks.MAGNETITE)) {
+                    owner.displayClientMessage(Component.translatable("slavemc.message.stand_on_magnetite"), true);
+                } else {
+                    int radius = level.getGameRules().get(ModGameRules.ANCHOR_RADIUS_DEFAULT);
+                    CaptiveStateManager.update(villager, d -> d.withAnchor(
+                            Optional.of(new Anchor(level.dimension(), below.immutable(), radius))));
+                    owner.displayClientMessage(Component.translatable("slavemc.message.anchor_set_target"), true);
+                }
+            }
+            case SET_RADIUS -> {
+                int r = Math.max(4, Math.min(128, payload.value()));
+                CaptiveStateManager.update(villager, d -> d.withAnchor(d.anchor().map(a -> a.withRadius(r))));
+            }
+            case CYCLE_TASK -> JobAccess.update(villager, d -> d.withTaskType(nextTask(d.taskType())));
+            case ADD_DEPOSIT -> addChest(owner, villager, true);
+            case ADD_SUPPLY -> addChest(owner, villager, false);
+            case CLEAR_DEPOSIT -> JobAccess.update(villager, d -> d.withDepositChests(List.of()));
+            case CLEAR_SUPPLY -> JobAccess.update(villager, d -> d.withSupplyChests(List.of()));
+            case REFRESH -> {
+            }
+        }
+        sendWorkerPanel(owner, villager, JobAccess.getOrNone(villager));
+    }
+
+    private static void addChest(ServerPlayer owner, Villager villager, boolean deposit) {
+        Optional<BlockPos> chest = ContainerHelper.nearestContainer(owner.level(), owner.blockPosition(), 5);
+        if (chest.isEmpty()) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.no_chest_nearby"), true);
+            return;
+        }
+        VillagerJobData data = JobAccess.getOrNone(villager);
+        List<BlockPos> list = new ArrayList<>(deposit ? data.depositChests() : data.supplyChests());
+        if (list.size() >= 8) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.chests_full"), true);
+            return;
+        }
+        if (!list.contains(chest.get())) {
+            list.add(chest.get());
+            JobAccess.update(villager, d -> deposit ? d.withDepositChests(list) : d.withSupplyChests(list));
+            owner.displayClientMessage(Component.translatable(
+                    deposit ? "slavemc.message.deposit_added" : "slavemc.message.supply_added", list.size()), true);
+        }
+    }
+
+    private static WorkTaskType nextTask(WorkTaskType current) {
+        WorkTaskType[] values = WorkTaskType.values();
+        return values[(current.ordinal() + 1) % values.length];
     }
 
     /** Cherche le conteneur le plus proche autour du joueur. */
