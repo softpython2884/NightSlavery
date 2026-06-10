@@ -72,6 +72,10 @@ public final class ModItems {
     public static final Item BROKEN_CAGE = register("broken_cage",
             Item::new, new Item.Properties().stacksTo(16));
 
+    /** Bracelet d'enchaînement : affiché dans les 2 mains d'un captif menotté (purement visuel). */
+    public static final Item MANACLES = register("manacles",
+            Item::new, new Item.Properties().stacksTo(1));
+
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));
         Item item = factory.apply(properties.setId(key));

@@ -14,6 +14,7 @@
   "item.slavemc.escape_file": "Lime d'évasion",
   "item.slavemc.wanted_poster": "Avis de recherche",
   "item.slavemc.broken_cage": "Cage cassée",
+  "item.slavemc.manacles": "Bracelet d'enchaînement",
 
   "slavemc.poster.named": "Avis de recherche : %s (niv. %s)",
   "slavemc.poster.tier": "Niveau %s",

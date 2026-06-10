@@ -56,6 +56,10 @@ public final class EquipmentGuard {
                 if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.LEGS))) {
                     player.setItemSlot(EquipmentSlot.LEGS, ForcedEquipment.lockedChainmailLegs(player));
                 }
+                if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.MAINHAND))
+                        || !ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.OFFHAND))) {
+                    ForcedEquipment.setHandsManacled(player, true);
+                }
                 continue;
             }
             if (!data.isEnslaved()) {

@@ -64,9 +64,32 @@ public final class ForcedEquipment {
         return lock(new ItemStack(Items.CHAINMAIL_LEGGINGS), context);
     }
 
-    /** Menottes affichées en main secondaire d'un prisonnier (verrouillées). */
-    public static ItemStack lockedHandcuffs(ServerPlayer context) {
-        return lock(new ItemStack(ModItems.PRISONER_CHAINS), context);
+    /** Bracelet d'enchaînement verrouillé (affiché dans les mains d'un captif menotté). */
+    public static ItemStack lockedManacles(ServerPlayer context) {
+        return lock(new ItemStack(ModItems.MANACLES), context);
+    }
+
+    /** Met (ou retire) le bracelet d'enchaînement dans LES DEUX mains du captif. */
+    public static void setHandsManacled(ServerPlayer captive, boolean on) {
+        if (on) {
+            ItemStack main = captive.getItemBySlot(EquipmentSlot.MAINHAND);
+            ItemStack off = captive.getItemBySlot(EquipmentSlot.OFFHAND);
+            if (isGenuine(main)) {
+                giveBack(captive, main);
+            }
+            if (isGenuine(off)) {
+                giveBack(captive, off);
+            }
+            captive.setItemSlot(EquipmentSlot.MAINHAND, lockedManacles(captive));
+            captive.setItemSlot(EquipmentSlot.OFFHAND, lockedManacles(captive));
+        } else {
+            if (isLocked(captive.getItemBySlot(EquipmentSlot.MAINHAND))) {
+                captive.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            }
+            if (isLocked(captive.getItemBySlot(EquipmentSlot.OFFHAND))) {
+                captive.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            }
+        }
     }
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -112,21 +135,13 @@ public final class ForcedEquipment {
         returnAndClearArmor(captive);
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChainmailChest(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedChainmailLegs(captive));
-        // Menottes en main secondaire — ce qui s'y trouvait est rendu à l'inventaire.
-        ItemStack offhand = captive.getItemBySlot(EquipmentSlot.OFFHAND);
-        if (isGenuine(offhand)) {
-            giveBack(captive, offhand);
-        }
-        captive.setItemSlot(EquipmentSlot.OFFHAND, lockedHandcuffs(captive));
+        setHandsManacled(captive, true); // bracelet d'enchaînement dans les 2 mains
     }
 
     /** Pose l'équipement forcé d'esclave : armure cuivre (plastron+jambières) + fers, sans casque. */
     public static void apply(ServerPlayer captive) {
         returnAndClearArmor(captive);
-        // L'esclave travaille : on libère la main secondaire des menottes de prison.
-        if (isLocked(captive.getItemBySlot(EquipmentSlot.OFFHAND))) {
-            captive.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        }
+        setHandsManacled(captive, false); // l'esclave travaille : mains libres (le boulet suffit)
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChestplate(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedLeggings(captive));
         captive.setItemSlot(EquipmentSlot.FEET, lockedShackles(captive));
@@ -135,7 +150,8 @@ public final class ForcedEquipment {
     /** Retire toutes les pièces verrouillées (libération / évasion). */
     public static void strip(ServerPlayer player) {
         for (EquipmentSlot slot : new EquipmentSlot[]{
-                EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND}) {
+                EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
             if (isLocked(player.getItemBySlot(slot))) {
                 player.setItemSlot(slot, ItemStack.EMPTY);
             }

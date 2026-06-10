@@ -53,6 +53,7 @@ public final class ChainService {
         CaptiveStateManager.update(captive, d -> d.withFlags(d.flags()
                 .withChainedToOwner(nowChained)
                 .withItemsDisabled(nowChained))); // enchaîné = mains liées
+        ForcedEquipment.setHandsManacled(captive, nowChained); // bracelet visible dans les 2 mains
         if (nowChained) {
             owner.displayClientMessage(Component.translatable("slavemc.message.chain_attached",
                     captive.getName()), true);
