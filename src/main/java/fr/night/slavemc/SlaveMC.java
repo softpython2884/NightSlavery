@@ -74,6 +74,8 @@ public class SlaveMC implements ModInitializer {
         fr.night.slavemc.capture.CarryManager.register();
         // rev1.1 — capture des villageois (matraque → chaînes → boulet ; émeraudes → garde)
         fr.night.slavemc.capture.VillagerCapture.register();
+        // rev1.1 — sortir un captif de sa cage en clic-droit dessus
+        fr.night.slavemc.block.CageLogic.register();
 
         // P6 — suivi forcé (file indienne) + laisse-retour d'ancre
         fr.night.slavemc.restraint.ChainService.register();

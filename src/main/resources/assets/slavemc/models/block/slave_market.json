@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "slavemc:block/slave_market"
+    "top": "slavemc:block/slave_market_top",
+    "bottom": "slavemc:block/slave_market",
+    "side": "slavemc:block/slave_market"
   }
 }

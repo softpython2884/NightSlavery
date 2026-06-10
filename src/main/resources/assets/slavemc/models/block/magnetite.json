@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "slavemc:block/magnetite"
+    "end": "slavemc:block/magnetite_top",
+    "side": "slavemc:block/magnetite"
   }
 }

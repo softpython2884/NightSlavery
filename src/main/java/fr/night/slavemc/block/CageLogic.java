@@ -4,9 +4,13 @@ import fr.night.slavemc.block.entity.CageBlockEntity;
 import fr.night.slavemc.capture.CarryManager;
 import fr.night.slavemc.capture.EnslavementService;
 import fr.night.slavemc.item.component.SlaveBond;
+import fr.night.slavemc.registry.ModBlocks;
 import fr.night.slavemc.registry.ModComponents;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.core.BlockPos;
@@ -35,6 +39,42 @@ public final class CageLogic {
     // ------------------------------------------------------------------
     // Tick : confinement + asservissement progressif
     // ------------------------------------------------------------------
+
+    /**
+     * Clic droit (main vide) sur un captif EN CAGE par son proprio → le sort (on ne peut
+     * souvent pas viser le bloc derrière l'occupant, donc on clique le joueur).
+     */
+    public static void register() {
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (level.isClientSide() || hand != InteractionHand.MAIN_HAND
+                    || !(player instanceof ServerPlayer owner)
+                    || !(entity instanceof ServerPlayer captive)) {
+                return InteractionResult.PASS;
+            }
+            if (!owner.getItemInHand(hand).isEmpty() || !CaptiveStateManager.isOwnedBy(captive, owner)) {
+                return InteractionResult.PASS;
+            }
+            if (tryEjectFromCage((ServerLevel) level, captive, owner)) {
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
+    }
+
+    private static boolean tryEjectFromCage(ServerLevel level, ServerPlayer captive, ServerPlayer owner) {
+        BlockPos base = captive.blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(base.offset(-1, -1, -1), base.offset(1, 2, 1))) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(ModBlocks.CAGE)) {
+                CageBlockEntity cage = CageBlock.entityAt(level, p, st);
+                if (cage != null && captive.getUUID().equals(cage.getOccupant())) {
+                    BlockPos lower = st.getValue(CageBlock.HALF) == DoubleBlockHalf.LOWER ? p.immutable() : p.below();
+                    return ejectByOwner(level, lower, cage, owner);
+                }
+            }
+        }
+        return false;
+    }
 
     public static void tick(Level level, BlockPos pos, BlockState state, CageBlockEntity cage) {
         if (cage.isEmpty() || !(level instanceof ServerLevel serverLevel) || serverLevel.getServer() == null) {
