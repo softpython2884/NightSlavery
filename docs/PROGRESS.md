@@ -18,9 +18,9 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
   `TMP=TEMP=C:\Tmp` + `GRADLE_OPTS=-Djava.io.tmpdir=C:\Tmp` + `JAVA_HOME=C:\Program Files\Java\jdk-22` + exécution hors sandbox. Loom résolu = **1.16.3** (plugin `net.fabricmc.fabric-loom-remap`).
 
 ## Bloc A — Fondations + joueur
-- [ ] **P1** Scaffold compile & se lance + items clé/sceptre + creative tab + lang FR
-- [ ] **P2** Registries-socle + `state/` (CaptiveData+codecs) + `SlaveRegistryState` + gamerules + `/slave info`
-- [ ] **P3** Système K.O. (matraque + interception létale, à terre, relevage, fouille)
+- [x] **P1** Scaffold compile & se lance + items clé/sceptre(+matraque) + creative tab + lang FR — build vert, boot serveur OK (visuel créatif → MANUAL_TESTS)
+- [x] **P2** Registries-socle + `state/` (CaptiveData+codecs) + `SlaveRegistryState` + gamerules + `/slave info|list|debug` — gamerule namespacée lue au runtime (`slavemc:cage_capture_seconds`=45)
+- [~] **P3** Système K.O. (matraque + interception létale, à terre, relevage, fouille) — code complet incl. fouille ChestMenu ; mixins appliqués sans erreur ; reste tests en jeu (2 joueurs)
 - [ ] **P4** Capture : chaînes → cage 45 s → asservissement (armure cuivre+fers, enclume, clé liée)
 - [ ] **P5** Verrou équipement + enforcement restraint (inamovible, armes bloquées, auto-restore)
 - [ ] **P6** Suivre de force + file indienne + laisse-retour ancre + `/chaine`

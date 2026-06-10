@@ -6,7 +6,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 
 import java.util.function.UnaryOperator;
 
@@ -22,6 +24,10 @@ public final class ModComponents {
     /** Usure des fers vers l'évasion (0..100), affichée en tooltip. */
     public static final DataComponentType<Integer> ESCAPE_DAMAGE = register("escape_damage",
             builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Marqueur « équipement forcé d'esclave » : reconnu par EquipmentGuard/SlotMayPickupMixin. */
+    public static final DataComponentType<Unit> SLAVE_LOCKED = register("slave_locked",
+            builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> op) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, SlaveMC.id(name),

@@ -1,14 +1,18 @@
 package fr.night.slavemc.ko;
 
+import fr.night.slavemc.menu.KoLootMenu;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -48,6 +52,26 @@ public final class KoServerEvents {
                 return InteractionResult.FAIL; // annule les dégâts vanilla : le K.O. remplace le coup
             }
             return InteractionResult.PASS; // cible trop en forme : coup normal (faibles dégâts)
+        });
+
+        // Fouille d'un joueur à terre : clic droit MAIN VIDE (le clic avec un item
+        // reste libre pour les chaînes de capture, P4)
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            if (level.isClientSide()
+                    || !(entity instanceof ServerPlayer target)
+                    || !(player instanceof ServerPlayer viewer)
+                    || viewer == target
+                    || !KoManager.isDowned(target)
+                    || !viewer.getItemInHand(hand).isEmpty()) {
+                return InteractionResult.PASS;
+            }
+            if (!((ServerLevel) level).getGameRules().get(ModGameRules.ALLOW_KO_LOOTING)) {
+                return InteractionResult.PASS;
+            }
+            viewer.openMenu(new SimpleMenuProvider(
+                    (id, inv, p) -> new KoLootMenu(id, inv, target),
+                    Component.translatable("slavemc.menu.ko_loot", target.getName())));
+            return InteractionResult.SUCCESS;
         });
 
         // Tick serveur

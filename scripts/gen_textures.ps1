@@ -61,6 +61,22 @@ $PAL_WOOD = @{
     'k' = '#3A2A1A'  # poignée cuir
     'h' = '#A0784A'  # highlight
 }
+# Fer (chaînes, fers aux pieds, barreaux)
+$PAL_IRON = @{
+    'O' = '#1A1A1F'  # contour
+    'i' = '#C9C9D2'  # fer clair
+    's' = '#8A8A92'  # fer moyen
+    'd' = '#55555C'  # fer sombre
+    'k' = '#2B2B30'  # boulet/tres sombre
+    'c' = '#C15A36'  # accent cuivre
+}
+# Cage (bloc) : barreaux sur fond sombre
+$PAL_CAGE = @{
+    'f' = '#5A5A63'  # cadre
+    'b' = '#17171C'  # fond
+    'i' = '#9A9AA4'  # barreau clair
+    's' = '#5F5F68'  # barreau ombre
+}
 
 # --------------------------- TEXTURES --------------------------------
 $TEXTURES = [ordered]@{
@@ -125,6 +141,69 @@ $TEXTURES = [ordered]@{
             '................',
             '................',
             '................'
+        )
+    }
+    'item/slave_chains' = @{
+        palette = $PAL_IRON
+        rows = @(
+            '................',
+            '...OOO..........',
+            '..OiisO.........',
+            '..Os.dO.........',
+            '..OsddO..OOO....',
+            '...OOO..OisO....',
+            '.......Os.dO....',
+            '.......OsddO....',
+            '........OOO.....',
+            '...OOOO.........',
+            '..OissdO........',
+            '..Os..dO........',
+            '..Oc..cO........',
+            '..OddddO........',
+            '...OOOO.........',
+            '................'
+        )
+    }
+    'item/foot_shackles' = @{
+        palette = $PAL_IRON
+        rows = @(
+            '................',
+            '..OOO....OOO....',
+            '.Oi.sO..Oi.sO...',
+            '.Os.dO..Os.dO...',
+            '..OOO....OOO....',
+            '...OdO..OdO.....',
+            '....OddddO......',
+            '.......OdO......',
+            '......OOOO......',
+            '.....OkkkkO.....',
+            '....OkkikkkO....',
+            '....OkkkkkkO....',
+            '....OkkkkkdO....',
+            '.....OkkkdO.....',
+            '......OOOO......',
+            '................'
+        )
+    }
+    'block/cage' = @{
+        palette = $PAL_CAGE
+        rows = @(
+            'ffffffffffffffff',
+            'ffffffffffffffff',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'bisbbisbbisbbisb',
+            'ffffffffffffffff',
+            'ffffffffffffffff'
         )
     }
 }

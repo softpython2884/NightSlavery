@@ -26,6 +26,9 @@ public final class ModItemGroup {
                     output.accept(ModItems.SLAVE_KEY);
                     output.accept(ModItems.SLAVE_SCEPTER);
                     output.accept(ModItems.MATRAQUE);
+                    output.accept(ModItems.SLAVE_CHAINS);
+                    output.accept(ModItems.FOOT_SHACKLES);
+                    output.accept(ModBlocks.CAGE.asItem());
                 })
                 .build();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, KEY, tab);

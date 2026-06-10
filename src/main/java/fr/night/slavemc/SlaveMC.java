@@ -1,15 +1,19 @@
 package fr.night.slavemc;
 
+import fr.night.slavemc.capture.CapturePipeline;
 import fr.night.slavemc.event.InteractionBlockers;
 import fr.night.slavemc.ko.KoServerEvents;
 import fr.night.slavemc.registry.ModAttachments;
+import fr.night.slavemc.registry.ModBlocks;
 import fr.night.slavemc.registry.ModCommands;
 import fr.night.slavemc.registry.ModComponents;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItemGroup;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.registry.ModPayloads;
+import fr.night.slavemc.restraint.EquipmentGuard;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,10 +38,13 @@ public class SlaveMC implements ModInitializer {
     public void onInitialize() {
         LOGGER.info("[SlaveMC] Initialisation…");
 
-        // P2 — composants & données (avant les items qui peuvent s'y référer)
+        // P2 — composants & données (avant les blocs/items qui peuvent s'y référer)
         ModComponents.init();
         ModAttachments.init();
         ModGameRules.init();
+
+        // P4 — blocs (avant les items : l'onglet créatif référence le BlockItem de la cage)
+        ModBlocks.init();
 
         // P1 — items de base
         ModItems.init();
@@ -52,6 +59,10 @@ public class SlaveMC implements ModInitializer {
         // P3 — événements serveur (K.O., bloqueurs d'actions)
         KoServerEvents.register();
         InteractionBlockers.register();
+
+        // P4 — capture + garde-fou d'équipement
+        CapturePipeline.register();
+        ServerTickEvents.END_SERVER_TICK.register(EquipmentGuard::tick);
 
         LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
     }

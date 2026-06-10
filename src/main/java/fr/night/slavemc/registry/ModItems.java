@@ -1,6 +1,8 @@
 package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
+import fr.night.slavemc.item.SlaveChainsItem;
+import fr.night.slavemc.item.SlaveKeyItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -21,7 +23,7 @@ public final class ModItems {
 
     // P1 — les deux objets transversaux
     public static final Item SLAVE_KEY = register("slave_key",
-            Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+            SlaveKeyItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
     public static final Item SLAVE_SCEPTER = register("slave_scepter",
             Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
@@ -29,6 +31,16 @@ public final class ModItems {
     /** Matraque de capture — assomme un joueur affaibli au lieu de le blesser (logique dans KoServerEvents). */
     public static final Item MATRAQUE = register("matraque",
             Item::new, new Item.Properties().stacksTo(1).durability(192));
+
+    // P4 — capture
+    /** Chaînes d'esclave : sur un joueur K.O., démarre la capture (cage requise ensuite). */
+    public static final Item SLAVE_CHAINS = register("slave_chains",
+            SlaveChainsItem::new, new Item.Properties().stacksTo(1));
+
+    /** Fers aux pieds (« boulet ») : forcés dans le slot bottes de l'esclave ; portent l'usure d'évasion. */
+    public static final Item FOOT_SHACKLES = register("foot_shackles",
+            Item::new, new Item.Properties().stacksTo(1)
+                    .component(ModComponents.ESCAPE_DAMAGE, 0));
 
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));
