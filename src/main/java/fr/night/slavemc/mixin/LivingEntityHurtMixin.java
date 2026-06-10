@@ -34,7 +34,7 @@ public abstract class LivingEntityHurtMixin {
         if (!(self instanceof ServerPlayer player)) {
             return;
         }
-        if (!level.getGameRules().getBoolean(ModGameRules.KO_ON_LETHAL)) {
+        if (!level.getGameRules().get(ModGameRules.KO_ON_LETHAL)) {
             return;
         }
         if (player.isCreative() || player.isSpectator()) {

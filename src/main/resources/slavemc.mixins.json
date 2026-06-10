@@ -4,7 +4,8 @@
   "package": "fr.night.slavemc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityHurtMixin"
+    "LivingEntityHurtMixin",
+    "PlayerPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

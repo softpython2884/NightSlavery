@@ -10,7 +10,7 @@ import fr.night.slavemc.registry.ModItemGroup;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.registry.ModPayloads;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,9 +25,9 @@ public class SlaveMC implements ModInitializer {
     public static final String MOD_ID = "slavemc";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    /** Helper central : ResourceLocation "slavemc:<path>". */
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    /** Helper central : Identifier "slavemc:<path>". (1.21.11 : ResourceLocation a été renommé Identifier.) */
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     @Override

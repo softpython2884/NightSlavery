@@ -5,7 +5,6 @@ import fr.night.slavemc.persistence.CaptiveRef;
 import fr.night.slavemc.persistence.SlaveRegistryState;
 import fr.night.slavemc.registry.ModAttachments;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -118,9 +117,6 @@ public final class CaptiveStateManager {
     private static void requireServer(LivingEntity entity) {
         if (entity.level().isClientSide()) {
             throw new IllegalStateException("CaptiveStateManager : transitions côté serveur uniquement");
-        }
-        if (entity instanceof ServerPlayer player && player.isFakePlayer()) {
-            SlaveMC.LOGGER.warn("[SlaveMC] Transition sur un fake player : {}", player.getName().getString());
         }
     }
 }

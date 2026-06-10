@@ -33,12 +33,12 @@ public final class SlaveCommand {
                 .then(Commands.literal("info")
                         .executes(ctx -> info(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("cible", EntityArgument.player())
-                                .requires(src -> src.hasPermission(2))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .executes(ctx -> info(ctx.getSource(), EntityArgument.getPlayer(ctx, "cible")))))
                 .then(Commands.literal("list")
                         .executes(SlaveCommand::list))
                 .then(Commands.literal("debug")
-                        .requires(src -> src.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("enslave")
                                 .then(Commands.argument("cible", EntityArgument.player())
                                         .executes(ctx -> debugEnslave(ctx))))
@@ -57,7 +57,7 @@ public final class SlaveCommand {
         source.sendSuccess(() -> line("État", data.state().name()), false);
         source.sendSuccess(() -> line("Propriétaire", data.owner().map(Object::toString).orElse("aucun")), false);
         source.sendSuccess(() -> line("Ancre", data.anchor()
-                .map(a -> a.center().toShortString() + " (r=" + a.radius() + ", " + a.dimension().location() + ")")
+                .map(a -> a.center().toShortString() + " (r=" + a.radius() + ", " + a.dimension().identifier() + ")")
                 .orElse("aucune")), false);
         source.sendSuccess(() -> line("Distance max", String.valueOf(data.maxDistance())), false);
         source.sendSuccess(() -> line("Drapeaux", "armes=" + data.flags().weaponsAllowed()

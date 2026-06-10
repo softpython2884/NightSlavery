@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,7 +36,7 @@ public final class KoServerEvents {
             if (!held.is(ModItems.MATRAQUE)) {
                 return InteractionResult.PASS;
             }
-            if (!level.getGameRules().getBoolean(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
+            if (!((ServerLevel) level).getGameRules().get(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
                 return InteractionResult.PASS;
             }
             if (KoManager.isDowned(target)) {

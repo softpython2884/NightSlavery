@@ -1,58 +1,58 @@
 package fr.night.slavemc.registry;
 
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
-import net.minecraft.world.level.GameRules;
+import fr.night.slavemc.SlaveMC;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 /**
- * Gamerules du mod — toutes les valeurs d'équilibrage côté serveur.
- * VERIFY(1.21.11) : les gamerules sont passées sur le système de Registry en
- * 1.21.11 ; l'API Fabric GameRuleRegistry/GameRuleFactory reste le point d'entrée
- * — si la signature a bougé, seul ce fichier change.
+ * Gamerules du mod — namespacées depuis le refactor registre de 1.21.11
+ * (ex. en jeu : /gamerule slavemc:enable_player_slavery).
+ * Lecture : level.getGameRules().get(ModGameRules.X)
  */
 public final class ModGameRules {
     private ModGameRules() {
     }
 
     // --- Booléens ---
-    public static final GameRules.Key<GameRules.BooleanValue> ENABLE_PLAYER_SLAVERY =
-            GameRuleRegistry.register("slavemcEnablePlayerSlavery", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+    public static final GameRule<Boolean> ENABLE_PLAYER_SLAVERY = GameRuleBuilder.forBoolean(true)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("enable_player_slavery"));
 
-    public static final GameRules.Key<GameRules.BooleanValue> ALLOW_KO_LOOTING =
-            GameRuleRegistry.register("slavemcAllowKoLooting", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+    public static final GameRule<Boolean> ALLOW_KO_LOOTING = GameRuleBuilder.forBoolean(true)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("allow_ko_looting"));
 
-    public static final GameRules.Key<GameRules.BooleanValue> KO_ON_LETHAL =
-            GameRuleRegistry.register("slavemcKoOnLethal", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+    public static final GameRule<Boolean> KO_ON_LETHAL = GameRuleBuilder.forBoolean(true)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("ko_on_lethal"));
 
-    public static final GameRules.Key<GameRules.BooleanValue> QUIT_PUNISHMENT =
-            GameRuleRegistry.register("slavemcQuitPunishment", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+    public static final GameRule<Boolean> QUIT_PUNISHMENT = GameRuleBuilder.forBoolean(true)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("quit_punishment"));
 
-    public static final GameRules.Key<GameRules.BooleanValue> SELF_LIBERATION =
-            GameRuleRegistry.register("slavemcSelfLiberation", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
+    public static final GameRule<Boolean> SELF_LIBERATION = GameRuleBuilder.forBoolean(true)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("self_liberation"));
 
     // --- Entiers ---
-    public static final GameRules.Key<GameRules.IntegerValue> CAGE_CAPTURE_SECONDS =
-            GameRuleRegistry.register("slavemcCageCaptureSeconds", GameRules.Category.MISC, GameRuleFactory.createIntRule(45, 1));
+    public static final GameRule<Integer> CAGE_CAPTURE_SECONDS = GameRuleBuilder.forInteger(45)
+            .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("cage_capture_seconds"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> KO_SELF_RECOVER_SECONDS =
-            GameRuleRegistry.register("slavemcKoSelfRecoverSeconds", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(8, 1));
+    public static final GameRule<Integer> KO_SELF_RECOVER_SECONDS = GameRuleBuilder.forInteger(8)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("ko_self_recover_seconds"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> DEFAULT_MAX_DISTANCE =
-            GameRuleRegistry.register("slavemcDefaultMaxDistance", GameRules.Category.MISC, GameRuleFactory.createIntRule(300, 4));
+    public static final GameRule<Integer> DEFAULT_MAX_DISTANCE = GameRuleBuilder.forInteger(300)
+            .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("default_max_distance"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> ANCHOR_RADIUS_DEFAULT =
-            GameRuleRegistry.register("slavemcAnchorRadiusDefault", GameRules.Category.MISC, GameRuleFactory.createIntRule(300, 4));
+    public static final GameRule<Integer> ANCHOR_RADIUS_DEFAULT = GameRuleBuilder.forInteger(300)
+            .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("anchor_radius_default"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> QUIT_PENALTY_SECONDS =
-            GameRuleRegistry.register("slavemcQuitPenaltySeconds", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(90, 0));
+    public static final GameRule<Integer> QUIT_PENALTY_SECONDS = GameRuleBuilder.forInteger(90)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("quit_penalty_seconds"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> ESCAPE_PER_USE =
-            GameRuleRegistry.register("slavemcEscapePerUse", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(8, 1, 100));
+    public static final GameRule<Integer> ESCAPE_PER_USE = GameRuleBuilder.forInteger(8)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("escape_per_use"));
 
-    public static final GameRules.Key<GameRules.IntegerValue> ESCAPE_NIGHT_MULTIPLIER =
-            GameRuleRegistry.register("slavemcEscapeNightMultiplier", GameRules.Category.PLAYER, GameRuleFactory.createIntRule(2, 1, 10));
+    public static final GameRule<Integer> ESCAPE_NIGHT_MULTIPLIER = GameRuleBuilder.forInteger(2)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("escape_night_multiplier"));
 
     public static void init() {
-        // Chargement de classe = enregistrement.
+        // Chargement de classe = enregistrement (buildAndRegister).
     }
 }

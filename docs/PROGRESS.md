@@ -9,11 +9,13 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 ---
 
 ## Prérequis (P0)
-- [ ] JDK 21 disponible (installé par l'agent, ou toolchain Gradle auto-provision)
-- [ ] `git init` + premier commit du plan
-- [ ] Scaffold Fabric 1.21.11 généré (template officiel) au namespace `fr.night.slavemc`
-- [ ] `docs/ASSETS.md` créé (manifeste des textures, alimenté au fil de l'eau)
-- [ ] `docs/MANUAL_TESTS.md` créé (liste des tests visuels/GUI à faire faire à l'utilisateur)
+- [x] JDK ≥21 disponible — **JDK 22 trouvé** (`C:\Program Files\Java\jdk-22`), utilisé comme JAVA_HOME ; cible de compil `release 21`
+- [x] `git init` + premier commit (c135ef7, 57 fichiers)
+- [x] Scaffold Fabric 1.21.11 au namespace `fr.night.slavemc` — réconcilié avec fabric-example-mod branche 1.21 : plugin **net.fabricmc.fabric-loom-remap** 1.16-SNAPSHOT, wrapper **Gradle 9.4.1**, loader 0.19.3, fabric-api 0.141.4+1.21.11
+- [x] `docs/ASSETS.md` créé + générateur `scripts/gen_textures.ps1` opérationnel (3 premières textures générées)
+- [x] `docs/MANUAL_TESTS.md` créé
+- Note exécution Gradle (config OBLIGATOIRE sur cette machine, sinon « Unable to establish loopback connection ») :
+  `TMP=TEMP=C:\Tmp` + `GRADLE_OPTS=-Djava.io.tmpdir=C:\Tmp` + `JAVA_HOME=C:\Program Files\Java\jdk-22` + exécution hors sandbox. Loom résolu = **1.16.3** (plugin `net.fabricmc.fabric-loom-remap`).
 
 ## Bloc A — Fondations + joueur
 - [ ] **P1** Scaffold compile & se lance + items clé/sceptre + creative tab + lang FR

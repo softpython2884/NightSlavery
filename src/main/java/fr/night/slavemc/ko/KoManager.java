@@ -21,6 +21,7 @@ import java.util.UUID;
 /**
  * Gestion serveur du knockdown (« à terre ») : mise K.O., immobilisation,
  * relevage manuel/auto, et synchro client (overlay).
+ * La pose allongée est maintenue par PlayerPoseMixin tant que isDowned() est vrai.
  */
 public final class KoManager {
     private KoManager() {
@@ -54,7 +55,7 @@ public final class KoManager {
             return;
         }
         long now = player.level().getGameTime();
-        int recoverSeconds = player.level().getGameRules().getInt(ModGameRules.KO_SELF_RECOVER_SECONDS);
+        int recoverSeconds = player.level().getGameRules().get(ModGameRules.KO_SELF_RECOVER_SECONDS);
         KoState state = new KoState(now, now + recoverSeconds * 20L, now + AUTO_RECOVER_SECONDS * 20L, attacker);
         DOWNED.put(player.getUUID(), state);
 
@@ -62,7 +63,7 @@ public final class KoManager {
         if (player.getHealth() < 1.0F) {
             player.setHealth(1.0F);
         }
-        player.setForcedPose(Pose.SWIMMING); // allongé au sol
+        player.setPose(Pose.SWIMMING); // allongé au sol (maintenu par PlayerPoseMixin)
         player.level().playSound(null, player.blockPosition(),
                 SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
         sync(player);
@@ -85,9 +86,8 @@ public final class KoManager {
         if (DOWNED.remove(player.getUUID()) == null) {
             return;
         }
-        player.setForcedPose(null);
-        player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        player.removeEffect(MobEffects.DIG_SLOWDOWN);
+        player.removeEffect(MobEffects.SLOWNESS);
+        player.removeEffect(MobEffects.MINING_FATIGUE);
         player.removeEffect(MobEffects.DARKNESS);
         sync(player);
         SlaveMC.LOGGER.info("[SlaveMC] {} se relève", player.getName().getString());
@@ -120,12 +120,9 @@ public final class KoManager {
             Vec3 motion = player.getDeltaMovement();
             player.setDeltaMovement(0.0D, Math.min(motion.y, 0.0D), 0.0D);
             player.hurtMarked = true; // pousse la vélocité au client
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 9, true, false));
-            player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 15, 4, true, false));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 9, true, false));
+            player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 15, 4, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, true, false));
-            if (player.getForcedPose() != Pose.SWIMMING) {
-                player.setForcedPose(Pose.SWIMMING);
-            }
         }
     }
 

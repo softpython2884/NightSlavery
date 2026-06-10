@@ -6,9 +6,9 @@ Textures **générées par code** via [`scripts/gen_textures.ps1`](../scripts/ge
 
 | Fichier | Taille | Description | Statut |
 |---|---|---|---|
-| `textures/item/slave_key.png` | 16×16 | Clé en cuivre, anneau + tige + dents | 🟡 v1 générée |
-| `textures/item/slave_scepter.png` | 16×16 | Sceptre diagonal fer sombre, collerette or, gemme rouge | 🟡 v1 générée |
-| `textures/item/matraque.png` | 16×16 | Matraque bois/cuir sombre, diagonale | ⬜ P3 |
+| `textures/item/slave_key.png` | 16×16 | Clé en cuivre, anneau + tige + dents | ✅ générée (raffiner en P20) |
+| `textures/item/slave_scepter.png` | 16×16 | Sceptre diagonal fer sombre, collerette or, gemme rouge | ✅ générée (raffiner en P20) |
+| `textures/item/matraque.png` | 16×16 | Matraque bois/cuir sombre, diagonale | ✅ générée (raffiner en P20) |
 | `textures/item/slave_chains.png` | 16×16 | Chaînes cuivre/fer enroulées + menotte | ⬜ P4 |
 | `textures/item/prisoner_chains.png` | 16×16 | Variante grise/fer des chaînes | ⬜ P8 |
 | `textures/item/iron_chain.png` | 16×16 | Longe/chaîne en fer avec poignée | ⬜ P6 |

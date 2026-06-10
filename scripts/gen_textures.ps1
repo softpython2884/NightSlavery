@@ -51,12 +51,12 @@ $PAL_SCEPTER = @{
     'g' = '#F5C542'  # or clair
     'd' = '#B8860B'  # or sombre
     'r' = '#C03A2B'  # gemme rouge sombre
-    'R' = '#E74C3C'  # gemme rouge claire
+    'e' = '#E74C3C'  # gemme rouge claire (eclat)
 }
 # Matraque (bois sombre + poignée cuir)
 $PAL_WOOD = @{
     'O' = '#1A120B'  # contour
-    'W' = '#8B6537'  # bois clair
+    'p' = '#8B6537'  # bois pale/clair
     'w' = '#6B4A2B'  # bois moyen
     'k' = '#3A2A1A'  # poignée cuir
     'h' = '#A0784A'  # highlight
@@ -90,7 +90,7 @@ $TEXTURES = [ordered]@{
         rows = @(
             '................',
             '...........OOO..',
-            '..........ORrO..',
+            '..........OerO..',
             '..........OrrO..',
             '.........OgdO...',
             '.........OtO....',
@@ -111,8 +111,8 @@ $TEXTURES = [ordered]@{
         rows = @(
             '................',
             '..........OOOO..',
-            '.........OWWhO..',
-            '.........OWwwO..',
+            '.........OpphO..',
+            '.........OpwwO..',
             '........OwwO....',
             '.......OwwO.....',
             '......OwO.......',

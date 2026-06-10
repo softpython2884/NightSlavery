@@ -54,12 +54,12 @@ public class SlaveRegistryState extends SavedData {
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, CaptiveRef.CODEC.listOf())
                     .xmap(SlaveRegistryState::new, SlaveRegistryState::toSerializedForm);
 
-    // VERIFY(1.21.11): signature exacte de SavedDataType (factory/codec contextuels).
-    // Si le constructeur diffère, seul ce bloc change — l'API publique de la classe est stable.
+    // Signature 1.21.11 vérifiée : SavedDataType(String id, Supplier<T> constructor, Codec<T> codec, DataFixTypes).
+    // DataFixTypes null = pas de datafixer (convention pour les SavedData moddés).
     public static final SavedDataType<SlaveRegistryState> TYPE = new SavedDataType<>(
             "slavemc_registry",
-            context -> new SlaveRegistryState(),
-            context -> CODEC,
+            SlaveRegistryState::new,
+            CODEC,
             null
     );
 

@@ -2,7 +2,7 @@ package fr.night.slavemc.state;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Un objectif assigné à un esclave (ex. « casser 400 bûches de chêne »).
@@ -14,13 +14,13 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Objective(
         ObjectiveType type,
-        ResourceLocation target,
+        Identifier target,
         int required,
         int current
 ) {
     public static final Codec<Objective> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ObjectiveType.CODEC.fieldOf("type").forGetter(Objective::type),
-            ResourceLocation.CODEC.fieldOf("target").forGetter(Objective::target),
+            Identifier.CODEC.fieldOf("target").forGetter(Objective::target),
             Codec.INT.fieldOf("required").forGetter(Objective::required),
             Codec.INT.optionalFieldOf("current", 0).forGetter(Objective::current)
     ).apply(instance, Objective::new));
