@@ -4,6 +4,7 @@ import fr.night.slavemc.block.entity.CageBlockEntity;
 import fr.night.slavemc.capture.CarryManager;
 import fr.night.slavemc.registry.ModBlockEntities;
 import fr.night.slavemc.registry.ModItems;
+import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -155,7 +156,37 @@ public class CageBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable("slavemc.message.cage_occupied"), true);
             return InteractionResult.SUCCESS;
         }
+        // Accroupi + clic droit : enferme le prisonnier le plus proche, sinon entre soi-même.
+        if (player.isShiftKeyDown()) {
+            ServerPlayer prisoner = nearestOwnedCaptive(level, player);
+            if (prisoner != null) {
+                CageLogic.cagePlayer(level, lower, cage, prisoner, player);
+            } else {
+                player.teleportTo(lower.getX() + 0.5, lower.getY(), lower.getZ() + 0.5);
+                player.displayClientMessage(Component.translatable("slavemc.message.cage_entered"), true);
+            }
+            return InteractionResult.SUCCESS;
+        }
         return InteractionResult.PASS; // cage vide, rien à faire → laisse passer (placement)
+    }
+
+    /** Le captif (prisonnier/esclave) du joueur le plus proche dans 6 blocs, ou null. */
+    private static ServerPlayer nearestOwnedCaptive(ServerLevel level, ServerPlayer owner) {
+        ServerPlayer best = null;
+        double bestSq = 36.0;
+        for (ServerPlayer candidate : level.players()) {
+            if (candidate == owner
+                    || !CaptiveStateManager.isCaptive(candidate)
+                    || !CaptiveStateManager.isOwnedBy(candidate, owner)) {
+                continue;
+            }
+            double d = candidate.distanceToSqr(owner);
+            if (d < bestSq) {
+                bestSq = d;
+                best = candidate;
+            }
+        }
+        return best;
     }
 
     @Override

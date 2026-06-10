@@ -45,7 +45,7 @@ public final class CarryManager {
     public static void handleToggle(ServerPlayer carrier, int targetId) {
         long now = carrier.level().getGameTime();
         Long last = LAST_TOGGLE_TICK.get(carrier.getUUID());
-        if (last != null && now - last < 5L) {
+        if (last != null && now - last < 10L) {
             return; // anti double-fire : un seul clic = une seule bascule
         }
         LAST_TOGGLE_TICK.put(carrier.getUUID(), now);
@@ -120,13 +120,7 @@ public final class CarryManager {
                 carried.displayClientMessage(Component.translatable("slavemc.message.carry_freed"), true);
                 continue;
             }
-            // Le porteur s'accroupit → il dépose.
-            if (carrier.isShiftKeyDown()) {
-                CARRIED_TO_CARRIER.remove(entry.getValue());
-                it.remove();
-                carrier.displayClientMessage(Component.translatable("slavemc.message.carry_drop"), true);
-                continue;
-            }
+            // (Dépose : Ctrl+clic droit à nouveau sur la cible, ou clic droit sur une cage.)
             // Synchro position (au niveau du porteur ; pose allongée courte → pas d'étouffement).
             carried.teleportTo(carrier.getX(), carrier.getY() + 0.3D, carrier.getZ());
             carried.setDeltaMovement(Vec3.ZERO);

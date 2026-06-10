@@ -39,12 +39,18 @@ public class SlaveMCClient implements ClientModInitializer {
             if (world.isClientSide() && hand == InteractionHand.MAIN_HAND
                     && entity instanceof Player && isControlDown()
                     && ClientPlayNetworking.canSend(CarryC2SPayload.TYPE)) {
-                ClientPlayNetworking.send(new CarryC2SPayload(entity.getId()));
+                long now = world.getGameTime();
+                if (now - lastCarrySend >= 10L) { // anti-répétition (bouton maintenu / double-fire)
+                    lastCarrySend = now;
+                    ClientPlayNetworking.send(new CarryC2SPayload(entity.getId()));
+                }
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         });
     }
+
+    private static long lastCarrySend = -100L;
 
     private static boolean isControlDown() {
         var window = Minecraft.getInstance().getWindow();

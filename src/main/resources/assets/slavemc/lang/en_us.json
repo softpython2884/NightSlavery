@@ -63,6 +63,8 @@
   "slavemc.message.cage_released": "Vous ouvrez la cage et libérez %s.",
   "slavemc.message.cage_locked": "La cage est verrouillée — il vous faut la bonne clé (ou une lime).",
   "slavemc.message.cage_filed": "À coups de lime, les barreaux cèdent ! La cage est brisée.",
+  "slavemc.message.cage_entered": "Vous vous glissez dans la cage.",
+  "slavemc.message.cage_need_prisoner": "Menottez d'abord un prisonnier (chaînes) à proximité.",
   "slavemc.message.anchor_pulled": "La magnétite vous retient… impossible d'aller plus loin.",
   "slavemc.message.anchor_set_target": "Une magnétite vous lie désormais à une zone.",
   "slavemc.message.anchor_not_magnetite": "Ce bloc n'est pas de la magnétite.",
