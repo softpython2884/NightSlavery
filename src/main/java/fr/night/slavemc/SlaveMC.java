@@ -67,6 +67,9 @@ public class SlaveMC implements ModInitializer {
         // P6 — suivi forcé (file indienne) + laisse-retour d'ancre
         fr.night.slavemc.restraint.ChainService.register();
 
+        // P8 — connexion/déconnexion des captifs (punition + re-synchro)
+        fr.night.slavemc.event.ConnectionEvents.register();
+
         LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
     }
 }

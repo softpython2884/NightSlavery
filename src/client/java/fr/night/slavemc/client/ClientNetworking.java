@@ -5,6 +5,7 @@ import fr.night.slavemc.client.screen.ScepterManageScreen;
 import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
 import fr.night.slavemc.net.payload.ScepterDashboardS2CPayload;
+import fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -16,6 +17,9 @@ public final class ClientNetworking {
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(KoStateSyncS2CPayload.TYPE, (payload, context) ->
                 ClientState.setKo(payload.downed(), payload.recoverAtTick(), payload.autoRecoverAtTick()));
+
+        ClientPlayNetworking.registerGlobalReceiver(SlaveStateSyncS2CPayload.TYPE, (payload, context) ->
+                ClientState.setCaptive(payload.stateOrdinal(), payload.escapeProgress(), payload.freedomProgress()));
 
         // Panneau de gestion : ouverture ET rafraîchissement après chaque action
         ClientPlayNetworking.registerGlobalReceiver(OpenScepterMenuS2CPayload.TYPE, (payload, context) ->

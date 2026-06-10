@@ -2,6 +2,7 @@ package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
 import fr.night.slavemc.item.IronChainLeashItem;
+import fr.night.slavemc.item.PrisonerChainsItem;
 import fr.night.slavemc.item.SlaveChainsItem;
 import fr.night.slavemc.item.SlaveKeyItem;
 import fr.night.slavemc.item.SlaveScepterItem;
@@ -43,6 +44,11 @@ public final class ModItems {
     public static final Item FOOT_SHACKLES = register("foot_shackles",
             Item::new, new Item.Properties().stacksTo(1)
                     .component(ModComponents.ESCAPE_DAMAGE, 0));
+
+    // P8 — détention
+    /** Chaînes de prisonnier : sur un joueur K.O., l'emprisonnent (sans asservir). */
+    public static final Item PRISONER_CHAINS = register("prisoner_chains",
+            PrisonerChainsItem::new, new Item.Properties().stacksTo(1));
 
     // P6 — laisse
     /** Chaîne en fer : enchaîne/détache un de SES esclaves (suivi forcé, file indienne). */

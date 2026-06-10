@@ -5,6 +5,7 @@ import fr.night.slavemc.persistence.CaptiveRef;
 import fr.night.slavemc.persistence.SlaveRegistryState;
 import fr.night.slavemc.registry.ModAttachments;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -58,6 +59,17 @@ public final class CaptiveStateManager {
 
     public static void set(LivingEntity entity, CaptiveData data) {
         entity.setAttached(ModAttachments.CAPTIVE, data);
+        syncToClient(entity, data);
+    }
+
+    /** Pousse l'état au client concerné (HUD, écran pause, gating d'input). */
+    public static void syncToClient(LivingEntity entity, CaptiveData data) {
+        if (entity instanceof ServerPlayer player) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player,
+                    new fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload(
+                            (byte) data.state().ordinal(), data.flags(),
+                            data.escapeProgress(), data.freedomProgress()));
+        }
     }
 
     public static CaptiveData update(LivingEntity entity, UnaryOperator<CaptiveData> op) {

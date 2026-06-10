@@ -27,6 +27,7 @@ public final class ModItemGroup {
                     output.accept(ModItems.SLAVE_SCEPTER);
                     output.accept(ModItems.MATRAQUE);
                     output.accept(ModItems.SLAVE_CHAINS);
+                    output.accept(ModItems.PRISONER_CHAINS);
                     output.accept(ModItems.FOOT_SHACKLES);
                     output.accept(ModItems.IRON_CHAIN);
                     output.accept(ModBlocks.CAGE.asItem());

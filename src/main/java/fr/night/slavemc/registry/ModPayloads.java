@@ -23,6 +23,8 @@ public final class ModPayloads {
         PayloadTypeRegistry.playS2C().register(KoStateSyncS2CPayload.TYPE, KoStateSyncS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(OpenScepterMenuS2CPayload.TYPE, OpenScepterMenuS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(ScepterDashboardS2CPayload.TYPE, ScepterDashboardS2CPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload.TYPE,
+                fr.night.slavemc.net.payload.SlaveStateSyncS2CPayload.STREAM_CODEC);
 
         // --- Types C2S ---
         PayloadTypeRegistry.playC2S().register(KoRecoverC2SPayload.TYPE, KoRecoverC2SPayload.STREAM_CODEC);

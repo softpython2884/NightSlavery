@@ -185,6 +185,27 @@ $TEXTURES = [ordered]@{
             '................'
         )
     }
+    'item/prisoner_chains' = @{
+        palette = $PAL_IRON
+        rows = @(
+            '................',
+            '...OOO..........',
+            '..OiisO.........',
+            '..Os.dO.........',
+            '..OsddO..OOO....',
+            '...OOO..OisO....',
+            '.......Os.dO....',
+            '.......OsddO....',
+            '........OOO.....',
+            '...OOOO.........',
+            '..OissdO........',
+            '..Os..dO........',
+            '..Od..dO........',
+            '..OddddO........',
+            '...OOOO.........',
+            '................'
+        )
+    }
     'item/iron_chain' = @{
         palette = $PAL_IRON
         rows = @(

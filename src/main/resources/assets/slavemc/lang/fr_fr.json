@@ -10,6 +10,7 @@
   "item.slavemc.slave_chains": "Chaînes d'esclave",
   "item.slavemc.foot_shackles": "Fers d'esclave",
   "item.slavemc.iron_chain": "Chaîne en fer",
+  "item.slavemc.prisoner_chains": "Chaînes de prisonnier",
   "block.slavemc.cage": "Cage",
   "block.slavemc.magnetite": "Magnétite",
 
@@ -47,6 +48,9 @@
   "slavemc.message.too_far": "Trop loin de votre captif.",
   "slavemc.message.stand_on_magnetite": "Placez-vous SUR un bloc de magnétite pour définir l'ancre.",
   "slavemc.message.imprisoned_target": "%s vous jette au cachot. Vous ne pouvez plus rien faire.",
+  "slavemc.message.imprison_owner": "%s est désormais votre prisonnier. Vous recevez sa clé.",
+  "slavemc.message.quit_punished": "Vous avez fui votre geôle en vous déconnectant… Votre corps s'en souvient.",
+  "slavemc.btn.imprisoned_quit": "Vous êtes emprisonné…",
   "slavemc.menu.slave_inventory": "Inventaire de %s",
 
   "slavemc.on": "OUI",
