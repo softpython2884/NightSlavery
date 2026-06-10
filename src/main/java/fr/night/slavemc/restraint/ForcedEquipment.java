@@ -43,7 +43,7 @@ public final class ForcedEquipment {
     }
 
     public static ItemStack lockedChestplate(ServerPlayer context) {
-        return lock(new ItemStack(Items.COPPER_CHESTPLATE), context);
+        return lock(new ItemStack(ModItems.SLAVE_VEST), context); // plastron esclave (cuivre + chaînes)
     }
 
     public static ItemStack lockedLeggings(ServerPlayer context) {
@@ -57,7 +57,7 @@ public final class ForcedEquipment {
     }
 
     public static ItemStack lockedChainmailChest(ServerPlayer context) {
-        return lock(new ItemStack(Items.CHAINMAIL_CHESTPLATE), context);
+        return lock(new ItemStack(ModItems.PRISONER_VEST), context); // plastron prisonnier (chaînes)
     }
 
     public static ItemStack lockedChainmailLegs(ServerPlayer context) {

@@ -58,6 +58,24 @@ public final class ModItems {
                     .component(DataComponents.EQUIPPABLE,
                             Equippable.builder(EquipmentSlot.FEET).setAsset(SHACKLES_ASSET).build()));
 
+    /** Assets des plastrons enchaînés (chaînes dessinées sur le torse, par l'utilisateur). */
+    public static final ResourceKey<EquipmentAsset> SLAVE_BODY_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, SlaveMC.id("slave_body"));
+    public static final ResourceKey<EquipmentAsset> PRISON_BODY_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, SlaveMC.id("prison_body"));
+
+    /** Plastron d'esclave (cuivre + chaînes) — forcé sur le torse, rendu via slavebody.png. */
+    public static final Item SLAVE_VEST = register("slave_vest",
+            Item::new, new Item.Properties().stacksTo(1)
+                    .component(DataComponents.EQUIPPABLE,
+                            Equippable.builder(EquipmentSlot.CHEST).setAsset(SLAVE_BODY_ASSET).build()));
+
+    /** Plastron de prisonnier (chaînes) — forcé sur le torse, rendu via prisonbody.png. */
+    public static final Item PRISONER_VEST = register("prisoner_vest",
+            Item::new, new Item.Properties().stacksTo(1)
+                    .component(DataComponents.EQUIPPABLE,
+                            Equippable.builder(EquipmentSlot.CHEST).setAsset(PRISON_BODY_ASSET).build()));
+
     // P8 — détention
     /** Chaînes de prisonnier : sur un joueur K.O., l'emprisonnent (sans asservir). */
     public static final Item PRISONER_CHAINS = register("prisoner_chains",

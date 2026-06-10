@@ -15,6 +15,8 @@
   "item.slavemc.wanted_poster": "Avis de recherche",
   "item.slavemc.broken_cage": "Cage cassée",
   "item.slavemc.manacles": "Bracelet d'enchaînement",
+  "item.slavemc.slave_vest": "Plastron d'esclave",
+  "item.slavemc.prisoner_vest": "Plastron de prisonnier",
 
   "slavemc.poster.named": "Avis de recherche : %s (niv. %s)",
   "slavemc.poster.tier": "Niveau %s",
