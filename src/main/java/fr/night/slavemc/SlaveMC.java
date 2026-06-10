@@ -68,6 +68,8 @@ public class SlaveMC implements ModInitializer {
         // P4 — capture + garde-fou d'équipement
         CapturePipeline.register();
         ServerTickEvents.END_SERVER_TICK.register(EquipmentGuard::tick);
+        // rev1.1 — portage d'un joueur K.O. (Ctrl+clic droit)
+        fr.night.slavemc.capture.CarryManager.register();
 
         // P6 — suivi forcé (file indienne) + laisse-retour d'ancre
         fr.night.slavemc.restraint.ChainService.register();

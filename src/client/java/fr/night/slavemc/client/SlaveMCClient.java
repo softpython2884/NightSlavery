@@ -1,10 +1,19 @@
 package fr.night.slavemc.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import fr.night.slavemc.client.hud.KoOverlay;
 import fr.night.slavemc.client.screen.SlaveMarketScreen;
+import fr.night.slavemc.net.payload.CarryC2SPayload;
 import fr.night.slavemc.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Point d'entrée client.
@@ -18,5 +27,22 @@ public class SlaveMCClient implements ClientModInitializer {
         KoOverlay.register();
         KoClientInput.register();
         MenuScreens.register(ModMenus.SLAVE_MARKET, SlaveMarketScreen::new);
+
+        // Ctrl + clic droit sur un joueur → portage (bascule). Revalidé serveur.
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide() && hand == InteractionHand.MAIN_HAND
+                    && entity instanceof Player && isControlDown()
+                    && ClientPlayNetworking.canSend(CarryC2SPayload.TYPE)) {
+                ClientPlayNetworking.send(new CarryC2SPayload(entity.getId()));
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
+    }
+
+    private static boolean isControlDown() {
+        var window = Minecraft.getInstance().getWindow();
+        return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
+                || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
     }
 }

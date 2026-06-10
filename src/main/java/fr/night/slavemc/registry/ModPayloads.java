@@ -9,6 +9,7 @@ import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
+import fr.night.slavemc.net.payload.CarryC2SPayload;
 import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.PrisonerActionC2SPayload;
 import fr.night.slavemc.net.payload.WorkerActionC2SPayload;
@@ -42,6 +43,7 @@ public final class ModPayloads {
         PayloadTypeRegistry.playC2S().register(GuardActionC2SPayload.TYPE, GuardActionC2SPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(PrisonerActionC2SPayload.TYPE, PrisonerActionC2SPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(WorkerActionC2SPayload.TYPE, WorkerActionC2SPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(CarryC2SPayload.TYPE, CarryC2SPayload.STREAM_CODEC);
 
         // --- Handlers serveur (exécutés sur le thread serveur) ---
         ServerPlayNetworking.registerGlobalReceiver(KoRecoverC2SPayload.TYPE, (payload, context) ->
@@ -54,5 +56,7 @@ public final class ModPayloads {
                 VillagerMenuServerHandler.handlePrisonerAction(payload, context.player()));
         ServerPlayNetworking.registerGlobalReceiver(WorkerActionC2SPayload.TYPE, (payload, context) ->
                 VillagerMenuServerHandler.handleWorkerAction(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(CarryC2SPayload.TYPE, (payload, context) ->
+                fr.night.slavemc.capture.CarryManager.handleToggle(context.player(), payload.entityId()));
     }
 }
