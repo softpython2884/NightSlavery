@@ -1,6 +1,3 @@
 {
-  "model": {
-    "type": "minecraft:model",
-    "model": "slavemc:block/cage_lower"
-  }
+  "model":{"type":"minecraft:model","model":"slavemc:block/cage_inventory"}
 }
