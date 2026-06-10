@@ -4,7 +4,9 @@
   "package": "fr.night.slavemc.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PauseScreenMixin"
+    "PauseScreenMixin",
+    "VillagerRenderStateMixin",
+    "VillagerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
