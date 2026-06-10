@@ -4,7 +4,9 @@ import fr.night.slavemc.block.entity.CageBlockEntity;
 import fr.night.slavemc.capture.CarryManager;
 import fr.night.slavemc.capture.EnslavementService;
 import fr.night.slavemc.item.component.SlaveBond;
+import fr.night.slavemc.net.payload.CagedSyncS2CPayload;
 import fr.night.slavemc.registry.ModBlocks;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import fr.night.slavemc.registry.ModComponents;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
@@ -61,6 +63,10 @@ public final class CageLogic {
         });
     }
 
+    private static void syncCaged(ServerPlayer player, boolean caged) {
+        ServerPlayNetworking.send(player, new CagedSyncS2CPayload(caged));
+    }
+
     private static boolean tryEjectFromCage(ServerLevel level, ServerPlayer captive, ServerPlayer owner) {
         BlockPos base = captive.blockPosition();
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-1, -1, -1), base.offset(1, 2, 1))) {
@@ -102,10 +108,12 @@ public final class CageLogic {
         if (ticks >= required) {
             UUID owner = data.owner().orElse(null);
             cage.setOccupant(null);
+            syncCaged(occupant, false);
             if (owner != null) {
                 EnslavementService.enslave(serverLevel.getServer(), owner, occupant);
             }
         } else if (ticks % 20 == 0) {
+            syncCaged(occupant, true); // ré-affirme l'overlay (relog, etc.)
             occupant.displayClientMessage(Component.translatable("slavemc.message.caged_target",
                     (required - ticks) / 20), true);
         }
@@ -132,6 +140,7 @@ public final class CageLogic {
         target.displayClientMessage(Component.translatable("slavemc.message.caged_target", seconds), false);
         by.displayClientMessage(Component.translatable("slavemc.message.caged_owner", target.getName()), true);
         level.playSound(null, lowerPos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.7F);
+        syncCaged(target, true);
         return true;
     }
 
@@ -158,6 +167,7 @@ public final class CageLogic {
             return false;
         }
         cage.setOccupant(null);
+        syncCaged(occupant, false);
         occupant.teleportTo(lowerPos.getX() + 0.5, lowerPos.getY() + 1.0, lowerPos.getZ() + 0.5);
         player.displayClientMessage(Component.translatable("slavemc.message.cage_ejected", occupant.getName()), true);
         return true;
@@ -177,6 +187,7 @@ public final class CageLogic {
         cage.setOccupant(null);
         ServerPlayer occupant = level.getServer().getPlayerList().getPlayer(occupantId);
         if (occupant != null) {
+            syncCaged(occupant, false);
             EnslavementService.liberate(occupant, Component.translatable("slavemc.message.freed_by", player.getName()));
             player.displayClientMessage(Component.translatable("slavemc.message.cage_released",
                     occupant.getName()), true);
@@ -192,6 +203,7 @@ public final class CageLogic {
             ServerPlayer occupant = level.getServer().getPlayerList().getPlayer(cage.getOccupant());
             cage.setOccupant(null);
             if (occupant != null) {
+                syncCaged(occupant, false);
                 occupant.teleportTo(lower.getX() + 0.5, lower.getY() + 1.0, lower.getZ() + 0.5);
             }
         }

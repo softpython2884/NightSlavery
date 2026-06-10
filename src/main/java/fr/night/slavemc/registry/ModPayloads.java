@@ -9,6 +9,7 @@ import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenScepterMenuS2CPayload;
+import fr.night.slavemc.net.payload.CagedSyncS2CPayload;
 import fr.night.slavemc.net.payload.CarryC2SPayload;
 import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.PrisonerActionC2SPayload;
@@ -36,6 +37,7 @@ public final class ModPayloads {
         PayloadTypeRegistry.playS2C().register(OpenGuardMenuS2CPayload.TYPE, OpenGuardMenuS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(OpenPrisonerMenuS2CPayload.TYPE, OpenPrisonerMenuS2CPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(OpenWorkerMenuS2CPayload.TYPE, OpenWorkerMenuS2CPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(CagedSyncS2CPayload.TYPE, CagedSyncS2CPayload.STREAM_CODEC);
 
         // --- Types C2S ---
         PayloadTypeRegistry.playC2S().register(KoRecoverC2SPayload.TYPE, KoRecoverC2SPayload.STREAM_CODEC);

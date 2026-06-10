@@ -14,6 +14,16 @@ public final class ClientState {
     public static volatile long koRecoverAtTick = 0L;
     public static volatile long koAutoRecoverAtTick = 0L;
 
+    // --- En cage (overlay barreaux) ---
+    public static volatile boolean caged = false;
+    /** gameTime client jusqu'auquel l'overlay reste valide (ré-affirmé par le serveur). */
+    public static volatile long cagedUntil = 0L;
+
+    public static void setCaged(boolean inCage, long now) {
+        caged = inCage;
+        cagedUntil = inCage ? now + 40L : 0L;
+    }
+
     // --- État captif (0=FREE, 1=ENSLAVED, 2=IMPRISONED) ---
     public static volatile byte captiveState = 0;
     public static volatile int escapeProgress = 0;
@@ -42,5 +52,7 @@ public final class ClientState {
     public static void reset() {
         setKo(false, 0L, 0L);
         setCaptive((byte) 0, 0, 0);
+        caged = false;
+        cagedUntil = 0L;
     }
 }

@@ -28,6 +28,7 @@ public class SlaveMCClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientNetworking.init();
         KoOverlay.register();
+        fr.night.slavemc.client.hud.CageOverlay.register();
         KoClientInput.register();
         MenuScreens.register(ModMenus.SLAVE_MARKET, SlaveMarketScreen::new);
         // Cage : rendu cutout (barreaux ajourés) — le render_type dans le modèle ne

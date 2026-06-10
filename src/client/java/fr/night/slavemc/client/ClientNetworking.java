@@ -5,6 +5,7 @@ import fr.night.slavemc.client.screen.PrisonerControlScreen;
 import fr.night.slavemc.client.screen.ScepterDashboardScreen;
 import fr.night.slavemc.client.screen.ScepterManageScreen;
 import fr.night.slavemc.client.screen.WorkerControlScreen;
+import fr.night.slavemc.net.payload.CagedSyncS2CPayload;
 import fr.night.slavemc.net.payload.KoStateSyncS2CPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
@@ -23,6 +24,11 @@ public final class ClientNetworking {
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(KoStateSyncS2CPayload.TYPE, (payload, context) ->
                 ClientState.setKo(payload.downed(), payload.recoverAtTick(), payload.autoRecoverAtTick()));
+
+        ClientPlayNetworking.registerGlobalReceiver(CagedSyncS2CPayload.TYPE, (payload, context) -> {
+            long now = context.client().level != null ? context.client().level.getGameTime() : 0L;
+            ClientState.setCaged(payload.caged(), now);
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(SlaveStateSyncS2CPayload.TYPE, (payload, context) ->
                 ClientState.setCaptive(payload.stateOrdinal(), payload.escapeProgress(), payload.freedomProgress()));
