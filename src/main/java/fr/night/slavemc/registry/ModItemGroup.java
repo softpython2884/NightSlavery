@@ -30,6 +30,7 @@ public final class ModItemGroup {
                     output.accept(ModItems.PRISONER_CHAINS);
                     output.accept(ModItems.FOOT_SHACKLES);
                     output.accept(ModItems.IRON_CHAIN);
+                    output.accept(ModItems.ESCAPE_FILE);
                     output.accept(ModBlocks.CAGE.asItem());
                     output.accept(ModBlocks.MAGNETITE.asItem());
                 })

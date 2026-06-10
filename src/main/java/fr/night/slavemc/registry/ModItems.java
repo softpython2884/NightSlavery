@@ -1,6 +1,7 @@
 package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
+import fr.night.slavemc.item.EscapeFileItem;
 import fr.night.slavemc.item.IronChainLeashItem;
 import fr.night.slavemc.item.PrisonerChainsItem;
 import fr.night.slavemc.item.SlaveChainsItem;
@@ -54,6 +55,11 @@ public final class ModItems {
     /** Chaîne en fer : enchaîne/détache un de SES esclaves (suivi forcé, file indienne). */
     public static final Item IRON_CHAIN = register("iron_chain",
             IronChainLeashItem::new, new Item.Properties().stacksTo(1));
+
+    // P9 — évasion
+    /** Lime d'évasion : 20 s de limage par session, use les fers jusqu'à la liberté. */
+    public static final Item ESCAPE_FILE = register("escape_file",
+            EscapeFileItem::new, new Item.Properties().stacksTo(1).durability(64));
 
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));

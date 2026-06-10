@@ -3,6 +3,7 @@ package fr.night.slavemc.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.night.slavemc.capture.EnslavementService;
@@ -13,6 +14,8 @@ import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.state.Anchor;
 import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
+import fr.night.slavemc.state.Objective;
+import fr.night.slavemc.state.ObjectiveType;
 import fr.night.slavemc.state.RestraintFlags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -21,8 +24,10 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -85,6 +90,28 @@ public final class SlaveCommand {
                                             target.getName().getString() + " libéré.").withStyle(ChatFormatting.GREEN), true);
                                     return 1;
                                 })))
+                .then(Commands.literal("objective")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("cible", EntityArgument.player())
+                                        .then(Commands.literal("break")
+                                                .then(Commands.argument("id", StringArgumentType.string())
+                                                        .then(Commands.argument("nombre", IntegerArgumentType.integer(1, 1000000))
+                                                                .executes(ctx -> objectiveAdd(ctx, ObjectiveType.BREAK_BLOCK)))))
+                                        .then(Commands.literal("kill")
+                                                .then(Commands.argument("id", StringArgumentType.string())
+                                                        .then(Commands.argument("nombre", IntegerArgumentType.integer(1, 1000000))
+                                                                .executes(ctx -> objectiveAdd(ctx, ObjectiveType.KILL_ENTITY)))))))
+                        .then(Commands.literal("clear")
+                                .then(Commands.argument("cible", EntityArgument.player())
+                                        .executes(ctx -> {
+                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "cible");
+                                            CaptiveStateManager.update(target, d -> d.withObjectives(List.of()));
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "Objectifs de " + target.getName().getString() + " effacés.")
+                                                    .withStyle(ChatFormatting.GREEN), true);
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("debug")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("enslave")
@@ -119,7 +146,34 @@ public final class SlaveCommand {
                 + " enchaîné=" + data.flags().chainedToOwner()), false);
         source.sendSuccess(() -> line("Objectifs", data.objectives().isEmpty() ? "aucun"
                 : data.objectives().size() + " (liberté " + data.freedomProgress() + "/100)"), false);
+        for (Objective objective : data.objectives()) {
+            source.sendSuccess(() -> line("  • " + objective.type().getSerializedName() + " " + objective.target(),
+                    objective.current() + "/" + objective.required()), false);
+        }
         source.sendSuccess(() -> line("Évasion", data.escapeProgress() + "/100"), false);
+        return 1;
+    }
+
+    private static int objectiveAdd(CommandContext<CommandSourceStack> ctx, ObjectiveType type)
+            throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "cible");
+        String idStr = StringArgumentType.getString(ctx, "id");
+        int count = IntegerArgumentType.getInteger(ctx, "nombre");
+        Identifier id = Identifier.tryParse(idStr);
+        if (id == null) {
+            ctx.getSource().sendFailure(Component.literal("Identifiant invalide : " + idStr));
+            return 0;
+        }
+        CaptiveStateManager.update(target, d -> {
+            List<Objective> objectives = new ArrayList<>(d.objectives());
+            objectives.add(new Objective(type, id, count, 0));
+            return d.withObjectives(objectives);
+        });
+        target.displayClientMessage(Component.translatable("slavemc.message.objective_assigned",
+                idStr, count), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("Objectif ajouté à "
+                + target.getName().getString() + " : " + type.getSerializedName() + " " + idStr + " ×" + count)
+                .withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 

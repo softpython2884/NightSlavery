@@ -70,6 +70,9 @@ public class SlaveMC implements ModInitializer {
         // P8 — connexion/déconnexion des captifs (punition + re-synchro)
         fr.night.slavemc.event.ConnectionEvents.register();
 
+        // P9 — objectifs & piste de liberté
+        fr.night.slavemc.event.ObjectiveTracker.register();
+
         LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
     }
 }

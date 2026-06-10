@@ -227,6 +227,33 @@ $TEXTURES = [ordered]@{
             '................'
         )
     }
+    'item/escape_file' = @{
+        palette = @{
+            'O' = '#1A1A1F'  # contour
+            'i' = '#C9C9D2'  # lame claire
+            'd' = '#6E6E78'  # stries/dents
+            'w' = '#6B4A2B'  # manche bois
+            'k' = '#3A2A1A'  # manche sombre
+        }
+        rows = @(
+            '................',
+            '...........OOO..',
+            '..........OidO..',
+            '.........OidO...',
+            '........OidO....',
+            '.......OidO.....',
+            '......OidO......',
+            '.....OidO.......',
+            '....OidO........',
+            '...OkdO.........',
+            '..OwkO..........',
+            '.OwkO...........',
+            '.OO.............',
+            '................',
+            '................',
+            '................'
+        )
+    }
     'block/magnetite' = @{
         palette = @{
             'b' = '#2A2A33'  # pierre sombre
