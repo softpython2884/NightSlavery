@@ -28,7 +28,8 @@ public final class JobTuning {
 
     // --- Scan de zone (perf) ---
     public static final int SCAN_COOLDOWN_TICKS = 30;
-    public static final int SCAN_BUDGET = 2048;
+    public static final int SCAN_BUDGET = 6000;
+    public static final int SCAN_RADIUS = 12;   // rayon de recherche autour de l'ouvrier (clampé à l'ancre)
     public static final int ANCHOR_SLACK = 6;
 
     // --- Garde ---
