@@ -64,6 +64,11 @@ public final class ForcedEquipment {
         return lock(new ItemStack(Items.CHAINMAIL_LEGGINGS), context);
     }
 
+    /** Menottes affichées en main secondaire d'un prisonnier (verrouillées). */
+    public static ItemStack lockedHandcuffs(ServerPlayer context) {
+        return lock(new ItemStack(ModItems.PRISONER_CHAINS), context);
+    }
+
     private static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
@@ -102,16 +107,26 @@ public final class ForcedEquipment {
         }
     }
 
-    /** Tenue de prisonnier : cotte de mailles (plastron + jambières), sans casque ni bottes. */
+    /** Tenue de prisonnier : cotte de mailles (plastron + jambières) + menottes en main secondaire. */
     public static void applyPrisonerOutfit(ServerPlayer captive) {
         returnAndClearArmor(captive);
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChainmailChest(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedChainmailLegs(captive));
+        // Menottes en main secondaire — ce qui s'y trouvait est rendu à l'inventaire.
+        ItemStack offhand = captive.getItemBySlot(EquipmentSlot.OFFHAND);
+        if (isGenuine(offhand)) {
+            giveBack(captive, offhand);
+        }
+        captive.setItemSlot(EquipmentSlot.OFFHAND, lockedHandcuffs(captive));
     }
 
     /** Pose l'équipement forcé d'esclave : armure cuivre (plastron+jambières) + fers, sans casque. */
     public static void apply(ServerPlayer captive) {
         returnAndClearArmor(captive);
+        // L'esclave travaille : on libère la main secondaire des menottes de prison.
+        if (isLocked(captive.getItemBySlot(EquipmentSlot.OFFHAND))) {
+            captive.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChestplate(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedLeggings(captive));
         captive.setItemSlot(EquipmentSlot.FEET, lockedShackles(captive));
@@ -119,7 +134,8 @@ public final class ForcedEquipment {
 
     /** Retire toutes les pièces verrouillées (libération / évasion). */
     public static void strip(ServerPlayer player) {
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{
+                EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND}) {
             if (isLocked(player.getItemBySlot(slot))) {
                 player.setItemSlot(slot, ItemStack.EMPTY);
             }
