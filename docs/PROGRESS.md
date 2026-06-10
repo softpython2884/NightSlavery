@@ -32,11 +32,11 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 
 ## Bloc B — Villageois + économie
 - [x] **P10** Socle entités : attachment `VILLAGER_JOB` (nullable, sans init), enums + `VillagerJobData`+codec, `JobAccess`, `JobTuning`, **`VillagerMixin`** (annule `customServerAiStep` si managé → cerveau suspendu, nos Goals prendront le relais), `/slave debug villager worker|guard|prisoner`. Build vert, mixin OK runtime. (commit 062dbe6)
-- [ ] **P11** Garde : équipement + tenir poste / rondes (sans combat)
-- [ ] **P12** Garde combat melee + ciblage (immobile / riposte+protège proprio / mobs)
-- [ ] **P13** Garde à distance (arc + arbalète)
-- [ ] **P14** Prisonnier villageois : pacing + génération (patates / avis à tiers) + item avis
-- [ ] **P15** Économie : marché + revente d'avis + transfert de propriété (clé réémise)
+- [x] **P11** Garde : équipement (clic droit) + rondes/maintien + panneau (mode/waypoints) — commit 1e5e74a
+- [x] **P12** Garde combat melee + ciblage (immobile / riposte+protège proprio / mobs, jamais alliés) — 1e5e74a
+- [x] **P13** Garde à distance (arc + arbalète, tir autonome) — 1e5e74a
+- [x] **P14** Prisonnier villageois : pacing confiné + génération patates / avis à niveaux + panneau — commit 6563695
+- [x] **P15** Économie : bloc marché + revente d'avis (→ émeraudes) + vente de captif villageois — commit beaa5e7
 - [ ] **P16** Ouvrier socle : ancre/rayon + énergie + repas (ravitaillement) + dépôt + laisse-retour
 - [ ] **P17** Ouvrier CULTIVER (récolte + replante)
 - [ ] **P18** Ouvrier COUPER (suivi de tronc + replant)
@@ -46,6 +46,9 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 - [ ] **P20** Polish : recettes (datagen), textures finalisées, lang FR complet, HUD, dashboard, équilibrage, sons
 
 ---
+
+## Reprise P16 (ouvrier — le plus gros morceau)
+Socle prêt : `VillagerJobData` a déjà tous les champs ouvrier (taskType, taskConfig, energy, status, deposit/supplyChests). `ContainerHelper.insert/hasSpace` existe. `VillagerMixin.slavemc$installGoals` = l'endroit où brancher les goals ouvrier (gated `data.isWorker()`). Plan : P16 = `WorkerControlScreen` (ancre/rayon/tâche/coffres) + `EatFromSupplyGoal` + `DepositGoal` + `ReturnToAnchorGoal` + énergie ; P17 FARM, P18 CHOP, P19 MINE via un `MiningController` (cassage de bloc par l'entité : path adjacent → progress par dureté → `Block.getDrops` + insertion inventaire interne). Réf `docs/design/ENTITY_ECONOMY_DESIGN.md` §2.0-2.7. Inventaire interne ouvrier : stocker dans `VillagerJobData` (liste d'ItemStacks, ajouter au codec) plutôt que via les hooks save (ValueInput/ValueOutput en 1.21.11).
 
 ## Journal (1 ligne par phase terminée)
 <!-- ex: P1 — OK, scaffold compile, runClient lance, items visibles. commit abc1234 -->
