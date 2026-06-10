@@ -30,6 +30,13 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /** Magnétite : bloc d'ancrage — centre de zone (laisse-retour des captifs, zones de travail). */
+    public static final Block MAGNETITE = register("magnetite", Block::new,
+            BlockBehaviour.Properties.of()
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
     private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
                                   BlockBehaviour.Properties properties) {
         ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, SlaveMC.id(name));

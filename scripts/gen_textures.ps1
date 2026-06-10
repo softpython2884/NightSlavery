@@ -185,6 +185,54 @@ $TEXTURES = [ordered]@{
             '................'
         )
     }
+    'item/iron_chain' = @{
+        palette = $PAL_IRON
+        rows = @(
+            '................',
+            '............OO..',
+            '...........OisO.',
+            '..........Os.dO.',
+            '..........OsddO.',
+            '.........OisO...',
+            '........Os.dO...',
+            '........OsddO...',
+            '.......OisO.....',
+            '......Os.dO.....',
+            '......OsddO.....',
+            '..OOOOisO.......',
+            '.Oi..ss.O.......',
+            '.Os..dO.........',
+            '..OOOO..........',
+            '................'
+        )
+    }
+    'block/magnetite' = @{
+        palette = @{
+            'b' = '#2A2A33'  # pierre sombre
+            'm' = '#3C3C4A'  # pierre moyenne
+            'g' = '#22222A'  # grain sombre
+            'v' = '#6E5BD0'  # veine magnetique
+            'e' = '#8F7BEA'  # eclat de veine
+        }
+        rows = @(
+            'mbmbbmbmmbbmbmbm',
+            'bmmbgbmbbmgbmbmb',
+            'mbvebmbmgbmbbmgm',
+            'bmvvbmgbmbmbmbbm',
+            'mbbvebmbmbvebmbm',
+            'bgmbvbmbmvvbgbmb',
+            'mbmbbvbgbvembmbm',
+            'bmgbmvvbvbmbmbgb',
+            'mbmbbmvevbgbmbmb',
+            'bgbmgbmvbmbmbgmb',
+            'mbmbvebmbmbvbmbm',
+            'bmbvvbgbmbmvebgb',
+            'mgbvembmgbmbvbmb',
+            'bmbbvbmbmbgbmbmb',
+            'mbgbmbmbvebmbmgm',
+            'bmbmbgbmbmbgbmbb'
+        )
+    }
     'block/cage' = @{
         palette = $PAL_CAGE
         rows = @(

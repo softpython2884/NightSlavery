@@ -1,6 +1,7 @@
 package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
+import fr.night.slavemc.item.IronChainLeashItem;
 import fr.night.slavemc.item.SlaveChainsItem;
 import fr.night.slavemc.item.SlaveKeyItem;
 import net.minecraft.core.Registry;
@@ -41,6 +42,11 @@ public final class ModItems {
     public static final Item FOOT_SHACKLES = register("foot_shackles",
             Item::new, new Item.Properties().stacksTo(1)
                     .component(ModComponents.ESCAPE_DAMAGE, 0));
+
+    // P6 — laisse
+    /** Chaîne en fer : enchaîne/détache un de SES esclaves (suivi forcé, file indienne). */
+    public static final Item IRON_CHAIN = register("iron_chain",
+            IronChainLeashItem::new, new Item.Properties().stacksTo(1));
 
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));

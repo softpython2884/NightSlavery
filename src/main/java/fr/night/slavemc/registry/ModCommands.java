@@ -1,5 +1,6 @@
 package fr.night.slavemc.registry;
 
+import fr.night.slavemc.command.ChainCommand;
 import fr.night.slavemc.command.SlaveCommand;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
@@ -11,7 +12,7 @@ public final class ModCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             SlaveCommand.register(dispatcher);
-            // /chaine arrive en P6 (ChainCommand)
+            ChainCommand.register(dispatcher);
         });
     }
 }

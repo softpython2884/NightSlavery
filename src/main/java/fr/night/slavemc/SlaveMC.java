@@ -64,6 +64,9 @@ public class SlaveMC implements ModInitializer {
         CapturePipeline.register();
         ServerTickEvents.END_SERVER_TICK.register(EquipmentGuard::tick);
 
+        // P6 — suivi forcé (file indienne) + laisse-retour d'ancre
+        fr.night.slavemc.restraint.ChainService.register();
+
         LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
     }
 }

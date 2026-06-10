@@ -9,7 +9,9 @@
   "item.slavemc.matraque.tooltip": "Assomme un joueur affaibli au lieu de le blesser.",
   "item.slavemc.slave_chains": "Chaînes d'esclave",
   "item.slavemc.foot_shackles": "Fers d'esclave",
+  "item.slavemc.iron_chain": "Chaîne en fer",
   "block.slavemc.cage": "Cage",
+  "block.slavemc.magnetite": "Magnétite",
 
   "slavemc.key.named": "Clé de l'esclave : %s",
 
@@ -30,6 +32,17 @@
   "slavemc.message.self_liberation_disabled": "L'auto-libération est désactivée sur ce serveur.",
   "slavemc.message.weapons_forbidden": "Votre maître vous interdit les armes.",
   "slavemc.message.sword_stripped": "On vous confisque votre arme !",
+  "slavemc.message.not_your_slave": "Ce n'est pas votre esclave.",
+  "slavemc.message.no_captive_nearby": "Aucun de vos esclaves à proximité.",
+  "slavemc.message.chain_attached": "Vous tenez %s en laisse.",
+  "slavemc.message.chain_attached_target": "%s vous tient en laisse — suivez, ou vous serez traîné.",
+  "slavemc.message.chain_released": "Vous détachez %s.",
+  "slavemc.message.chain_released_target": "On vous détache.",
+  "slavemc.message.chain_yanked": "La chaîne vous arrache en avant !",
+  "slavemc.message.anchor_pulled": "La magnétite vous rappelle… impossible de fuir si loin.",
+  "slavemc.message.anchor_set_target": "Une magnétite vous lie désormais à une zone.",
+  "slavemc.message.anchor_not_magnetite": "Ce bloc n'est pas de la magnétite.",
+  "slavemc.message.freed_admin": "Un administrateur vous a libéré.",
 
   "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
   "slavemc.menu.ko_loot": "Fouille : %s",
