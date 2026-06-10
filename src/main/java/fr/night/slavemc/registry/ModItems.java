@@ -1,0 +1,42 @@
+package fr.night.slavemc.registry;
+
+import fr.night.slavemc.SlaveMC;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+
+import java.util.function.Function;
+
+/**
+ * Registre central des items.
+ * Pattern 1.21.2+ : l'ID doit être posé sur les Item.Properties via setId(ResourceKey)
+ * AVANT la construction de l'item, puis l'item est enregistré sous la même clé.
+ */
+public final class ModItems {
+    private ModItems() {
+    }
+
+    // P1 — les deux objets transversaux
+    public static final Item SLAVE_KEY = register("slave_key",
+            Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    public static final Item SLAVE_SCEPTER = register("slave_scepter",
+            Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+
+    /** Matraque de capture — assomme un joueur affaibli au lieu de le blesser (logique dans KoServerEvents). */
+    public static final Item MATRAQUE = register("matraque",
+            Item::new, new Item.Properties().stacksTo(1).durability(192));
+
+    private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));
+        Item item = factory.apply(properties.setId(key));
+        return Registry.register(BuiltInRegistries.ITEM, key, item);
+    }
+
+    /** Force le chargement de la classe (et donc l'enregistrement des champs statiques). */
+    public static void init() {
+    }
+}

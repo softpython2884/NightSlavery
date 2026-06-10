@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "slavemc",
+  "version": "${version}",
+  "name": "SlaveMC",
+  "description": "Esclaves, prisonniers et gardes — survie privée façon Kenshi. Capturez des joueurs et des villageois, faites-les travailler, gardez-les sous clé… ou laissez-les s'évader.",
+  "authors": [
+    "Night"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "fr.night.slavemc.SlaveMC"
+    ],
+    "client": [
+      "fr.night.slavemc.client.SlaveMCClient"
+    ]
+  },
+  "mixins": [
+    "slavemc.mixins.json",
+    {
+      "config": "slavemc.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

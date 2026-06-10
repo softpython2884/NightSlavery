@@ -1,0 +1,16 @@
+{
+  "itemGroup.slavemc": "SlaveMC",
+
+  "item.slavemc.slave_key": "Clé de l'esclave",
+  "item.slavemc.slave_key.tooltip": "Libère le captif auquel elle est liée. Gardez-la en lieu sûr…",
+  "item.slavemc.slave_scepter": "Sceptre d'esclavagiste",
+  "item.slavemc.slave_scepter.tooltip": "Clic droit sur un captif : gestion. Maj+clic droit : tableau de bord.",
+  "item.slavemc.matraque": "Matraque",
+  "item.slavemc.matraque.tooltip": "Assomme un joueur affaibli au lieu de le blesser.",
+
+  "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
+
+  "slavemc.overlay.ko.title": "VOUS ÊTES À TERRE",
+  "slavemc.overlay.ko.wait": "Récupération dans %s s…",
+  "slavemc.overlay.ko.recover": "Appuyez sur %s pour vous relever"
+}

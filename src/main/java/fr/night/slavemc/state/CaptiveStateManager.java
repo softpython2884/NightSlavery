@@ -1,0 +1,126 @@
+package fr.night.slavemc.state;
+
+import fr.night.slavemc.SlaveMC;
+import fr.night.slavemc.persistence.CaptiveRef;
+import fr.night.slavemc.persistence.SlaveRegistryState;
+import fr.night.slavemc.registry.ModAttachments;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+
+/**
+ * LE point d'entrée unique pour lire et faire évoluer l'état captif d'une entité
+ * (joueur ou villageois). Écrit TOUJOURS l'attachment ET le registre monde
+ * ensemble — c'est ce qui garantit leur cohérence (docs/ARCHITECTURE.md §8.6).
+ *
+ * Les transitions « riches » (armure forcée, clé donnée au proprio, son d'enclume…)
+ * sont dans capture/EnslavementService (P4) qui APPELLE ces primitives.
+ */
+public final class CaptiveStateManager {
+    private CaptiveStateManager() {
+    }
+
+    // ------------------------------------------------------------------
+    // Lecture
+    // ------------------------------------------------------------------
+
+    public static CaptiveData get(LivingEntity entity) {
+        return entity.getAttachedOrCreate(ModAttachments.CAPTIVE);
+    }
+
+    public static boolean isCaptive(LivingEntity entity) {
+        return get(entity).isCaptive();
+    }
+
+    public static boolean isEnslaved(LivingEntity entity) {
+        return get(entity).isEnslaved();
+    }
+
+    public static boolean isImprisoned(LivingEntity entity) {
+        return get(entity).isImprisoned();
+    }
+
+    public static Optional<UUID> getOwner(LivingEntity entity) {
+        return get(entity).owner();
+    }
+
+    public static boolean isOwnedBy(LivingEntity captive, Player player) {
+        return get(captive).isOwnedBy(player.getUUID());
+    }
+
+    // ------------------------------------------------------------------
+    // Écriture bas niveau
+    // ------------------------------------------------------------------
+
+    public static void set(LivingEntity entity, CaptiveData data) {
+        entity.setAttached(ModAttachments.CAPTIVE, data);
+    }
+
+    public static CaptiveData update(LivingEntity entity, UnaryOperator<CaptiveData> op) {
+        CaptiveData updated = op.apply(get(entity));
+        set(entity, updated);
+        return updated;
+    }
+
+    // ------------------------------------------------------------------
+    // Transitions (serveur uniquement)
+    // ------------------------------------------------------------------
+
+    /** Asservit l'entité au propriétaire donné (primitive : état + registre, sans effets de bord). */
+    public static void enslave(LivingEntity captive, UUID ownerId) {
+        requireServer(captive);
+        update(captive, data -> data
+                .withState(CaptiveState.ENSLAVED)
+                .withOwner(Optional.of(ownerId))
+                .withFlags(RestraintFlags.DEFAULT_ENSLAVED)
+                .withEnslavedAt(captive.level().getGameTime())
+                .withEscapeProgress(0));
+        registry(captive).registerCaptive(ownerId, refOf(captive));
+        SlaveMC.LOGGER.info("[SlaveMC] {} est maintenant l'esclave de {}", captive.getName().getString(), ownerId);
+    }
+
+    /** Emprisonne l'entité (neutralisée, ne travaille pas). */
+    public static void imprison(LivingEntity captive, UUID ownerId) {
+        requireServer(captive);
+        update(captive, data -> data
+                .withState(CaptiveState.IMPRISONED)
+                .withOwner(Optional.of(ownerId))
+                .withFlags(RestraintFlags.NONE.withItemsDisabled(true)));
+        registry(captive).registerCaptive(ownerId, refOf(captive));
+        SlaveMC.LOGGER.info("[SlaveMC] {} est maintenant prisonnier de {}", captive.getName().getString(), ownerId);
+    }
+
+    /** Libère totalement l'entité (état remis à FREE, retirée du registre). */
+    public static void free(LivingEntity captive) {
+        requireServer(captive);
+        set(captive, CaptiveData.DEFAULT);
+        registry(captive).unregisterCaptive(captive.getUUID());
+        SlaveMC.LOGGER.info("[SlaveMC] {} est libre", captive.getName().getString());
+    }
+
+    // ------------------------------------------------------------------
+    // Interne
+    // ------------------------------------------------------------------
+
+    private static CaptiveRef refOf(LivingEntity entity) {
+        return new CaptiveRef(entity.getUUID(), entity instanceof Player, entity.getName().getString());
+    }
+
+    private static SlaveRegistryState registry(LivingEntity context) {
+        return SlaveRegistryState.get(((ServerLevel) context.level()).getServer());
+    }
+
+    private static void requireServer(LivingEntity entity) {
+        if (entity.level().isClientSide()) {
+            throw new IllegalStateException("CaptiveStateManager : transitions côté serveur uniquement");
+        }
+        if (entity instanceof ServerPlayer player && player.isFakePlayer()) {
+            SlaveMC.LOGGER.warn("[SlaveMC] Transition sur un fake player : {}", player.getName().getString());
+        }
+    }
+}

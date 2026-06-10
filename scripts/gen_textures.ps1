@@ -1,0 +1,143 @@
+# =====================================================================
+# SlaveMC — Générateur de textures par code (pixel-art data-driven)
+# Usage :  powershell -ExecutionPolicy Bypass -File scripts/gen_textures.ps1
+# Chaque texture = une palette (lettre -> couleur hex) + une grille ASCII
+# ('.' = transparent). Les grilles sont tolérantes (padding à 16).
+# Manifeste : docs/ASSETS.md
+# =====================================================================
+param(
+    [string]$ItemOut = "$PSScriptRoot\..\src\main\resources\assets\slavemc\textures\item",
+    [string]$BlockOut = "$PSScriptRoot\..\src\main\resources\assets\slavemc\textures\block"
+)
+
+Add-Type -AssemblyName System.Drawing
+
+function New-Texture {
+    param([string]$Path, [hashtable]$Palette, [string[]]$Rows, [int]$Size = 16)
+
+    $bmp = New-Object System.Drawing.Bitmap($Size, $Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    for ($y = 0; $y -lt $Size; $y++) {
+        $row = if ($y -lt $Rows.Count) { $Rows[$y].PadRight($Size, '.') } else { '.' * $Size }
+        for ($x = 0; $x -lt $Size; $x++) {
+            $ch = $row[$x]
+            if ($ch -ne '.') {
+                if (-not $Palette.ContainsKey([string]$ch)) { throw "Palette sans entrée '$ch' pour $Path (x=$x,y=$y)" }
+                $col = [System.Drawing.ColorTranslator]::FromHtml($Palette[[string]$ch])
+                $bmp.SetPixel($x, $y, $col)
+            }
+        }
+    }
+    $dir = Split-Path $Path -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+    $bmp.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    Write-Output "OK  $Path"
+}
+
+# --------------------------- PALETTES --------------------------------
+# Cuivre (clé, futurs : armure cuivre, fers) — teintes inspirées du cuivre vanilla
+$PAL_COPPER = @{
+    'O' = '#2B1A12'  # contour brun très sombre
+    'h' = '#F8B88F'  # highlight cuivre pâle
+    'a' = '#E77C56'  # cuivre clair
+    'b' = '#C15A36'  # cuivre moyen
+    'c' = '#8F3D26'  # cuivre sombre
+}
+# Sceptre (fer sombre + or + gemme rouge)
+$PAL_SCEPTER = @{
+    'O' = '#1C1C24'  # contour
+    's' = '#4A4A55'  # fer sombre
+    't' = '#6E6E7E'  # fer clair
+    'g' = '#F5C542'  # or clair
+    'd' = '#B8860B'  # or sombre
+    'r' = '#C03A2B'  # gemme rouge sombre
+    'R' = '#E74C3C'  # gemme rouge claire
+}
+# Matraque (bois sombre + poignée cuir)
+$PAL_WOOD = @{
+    'O' = '#1A120B'  # contour
+    'W' = '#8B6537'  # bois clair
+    'w' = '#6B4A2B'  # bois moyen
+    'k' = '#3A2A1A'  # poignée cuir
+    'h' = '#A0784A'  # highlight
+}
+
+# --------------------------- TEXTURES --------------------------------
+$TEXTURES = [ordered]@{
+    'item/slave_key' = @{
+        palette = $PAL_COPPER
+        rows = @(
+            '................',
+            '.....OOOOO......',
+            '....OhhaabO.....',
+            '....Oa...bO.....',
+            '....Oa...bO.....',
+            '....Ob...cO.....',
+            '....ObbbccO.....',
+            '......ObO.......',
+            '......OaO.......',
+            '......ObO.......',
+            '......ObO.......',
+            '......ObbcO.....',
+            '......ObO.......',
+            '......ObbcO.....',
+            '......OOO.......',
+            '................'
+        )
+    }
+    'item/slave_scepter' = @{
+        palette = $PAL_SCEPTER
+        rows = @(
+            '................',
+            '...........OOO..',
+            '..........ORrO..',
+            '..........OrrO..',
+            '.........OgdO...',
+            '.........OtO....',
+            '........OtO.....',
+            '.......OsO......',
+            '......OtO.......',
+            '.....OsO........',
+            '....OtO.........',
+            '...OsO..........',
+            '..OsO...........',
+            '..OO............',
+            '................',
+            '................'
+        )
+    }
+    'item/matraque' = @{
+        palette = $PAL_WOOD
+        rows = @(
+            '................',
+            '..........OOOO..',
+            '.........OWWhO..',
+            '.........OWwwO..',
+            '........OwwO....',
+            '.......OwwO.....',
+            '......OwO.......',
+            '.....OwO........',
+            '....OwO.........',
+            '...OkO..........',
+            '..OkO...........',
+            '..OkO...........',
+            '..OO............',
+            '................',
+            '................',
+            '................'
+        )
+    }
+}
+
+# --------------------------- GÉNÉRATION ------------------------------
+foreach ($name in $TEXTURES.Keys) {
+    $def = $TEXTURES[$name]
+    $rel = $name -replace '/', '\'
+    if ($name.StartsWith('item/')) {
+        $out = Join-Path $ItemOut ($rel -replace '^item\\', '')
+    } else {
+        $out = Join-Path $BlockOut ($rel -replace '^block\\', '')
+    }
+    New-Texture -Path "$out.png" -Palette $def.palette -Rows $def.rows
+}
+Write-Output "Terminé : $($TEXTURES.Count) texture(s)."

@@ -1,0 +1,58 @@
+package fr.night.slavemc;
+
+import fr.night.slavemc.event.InteractionBlockers;
+import fr.night.slavemc.ko.KoServerEvents;
+import fr.night.slavemc.registry.ModAttachments;
+import fr.night.slavemc.registry.ModCommands;
+import fr.night.slavemc.registry.ModComponents;
+import fr.night.slavemc.registry.ModGameRules;
+import fr.night.slavemc.registry.ModItemGroup;
+import fr.night.slavemc.registry.ModItems;
+import fr.night.slavemc.registry.ModPayloads;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Point d'entrée principal de SlaveMC.
+ * L'ordre d'initialisation est strict (voir docs/ARCHITECTURE.md §1.3 du dépôt) :
+ * components → effects → sounds → blocks → block entities → items → item group
+ * → menus → attachments → payloads → gamerules → events/commands → tick dispatcher.
+ * Les modules sont branchés ici au fil des phases (P1…P20).
+ */
+public class SlaveMC implements ModInitializer {
+    public static final String MOD_ID = "slavemc";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    /** Helper central : ResourceLocation "slavemc:<path>". */
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        LOGGER.info("[SlaveMC] Initialisation…");
+
+        // P2 — composants & données (avant les items qui peuvent s'y référer)
+        ModComponents.init();
+        ModAttachments.init();
+        ModGameRules.init();
+
+        // P1 — items de base
+        ModItems.init();
+        ModItemGroup.init();
+
+        // P3 — réseau
+        ModPayloads.init();
+
+        // P2 — commandes
+        ModCommands.init();
+
+        // P3 — événements serveur (K.O., bloqueurs d'actions)
+        KoServerEvents.register();
+        InteractionBlockers.register();
+
+        LOGGER.info("[SlaveMC] Prêt. Les chaînes attendent.");
+    }
+}

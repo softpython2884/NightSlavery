@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -Command \"Write-Host 'Searching for current Fabric 1.21.x documentation...'\")",
+      "WebFetch(domain:github.com)",
+      "WebSearch"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.night.slavemc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityHurtMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

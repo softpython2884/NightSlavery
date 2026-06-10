@@ -1,0 +1,66 @@
+package fr.night.slavemc.ko;
+
+import fr.night.slavemc.registry.ModGameRules;
+import fr.night.slavemc.registry.ModItems;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Câblage des événements du système K.O. :
+ *  - coup de matraque sur un joueur affaibli → K.O. (au lieu de dégâts)
+ *  - tick d'immobilisation / relevage auto
+ *  - resynchro à la connexion, nettoyage à la déconnexion
+ * (L'interception « coup létal → K.O. » est dans mixin/LivingEntityHurtMixin.)
+ */
+public final class KoServerEvents {
+    private KoServerEvents() {
+    }
+
+    /** Seuil de vie (cœurs ×2) sous lequel la matraque assomme. */
+    public static final float MATRAQUE_KO_THRESHOLD = 6.0F;
+
+    public static void register() {
+        // Coup de matraque
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            if (level.isClientSide() || !(entity instanceof ServerPlayer target) || !(player instanceof ServerPlayer attacker)) {
+                return InteractionResult.PASS;
+            }
+            ItemStack held = attacker.getItemInHand(hand);
+            if (!held.is(ModItems.MATRAQUE)) {
+                return InteractionResult.PASS;
+            }
+            if (!level.getGameRules().getBoolean(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
+                return InteractionResult.PASS;
+            }
+            if (KoManager.isDowned(target)) {
+                return InteractionResult.FAIL; // déjà au sol : on ne tape pas un homme à terre
+            }
+            if (target.getHealth() <= MATRAQUE_KO_THRESHOLD) {
+                KoManager.knockDown(target, attacker.getUUID());
+                held.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+                return InteractionResult.FAIL; // annule les dégâts vanilla : le K.O. remplace le coup
+            }
+            return InteractionResult.PASS; // cible trop en forme : coup normal (faibles dégâts)
+        });
+
+        // Tick serveur
+        ServerTickEvents.END_SERVER_TICK.register(KoManager::tick);
+
+        // Connexion / déconnexion
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> KoManager.sync(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> KoManager.onDisconnect(handler.getPlayer()));
+
+        // Filet de sécurité : si malgré tout un joueur K.O. « meurt », on log (le mixin doit l'empêcher avant).
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (entity instanceof ServerPlayer player) {
+                KoManager.onDisconnect(player); // purge l'état au cas où
+            }
+        });
+    }
+}
