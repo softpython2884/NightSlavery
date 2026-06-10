@@ -6,10 +6,13 @@ import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -36,6 +39,9 @@ public final class ChainService {
     private static final double PULL_STRENGTH = 0.35D;
     /** Au-delà de cette marge hors zone, on téléporte sur la frontière (anti-perle/blink). */
     private static final double ANCHOR_HARD_TP_MARGIN = 6.0D;
+    /** Cadence d'affichage de la « laisse » de particules (tous les N ticks). */
+    private static final int LINK_PARTICLE_INTERVAL = 6;
+    private static int linkClock = 0;
 
     // ------------------------------------------------------------------
     // Enchaîner / détacher
@@ -75,6 +81,7 @@ public final class ChainService {
     }
 
     private static void followTick(MinecraftServer server) {
+        boolean showLink = (++linkClock % LINK_PARTICLE_INTERVAL) == 0;
         // Regroupe les enchaînés en ligne par propriétaire
         Map<UUID, List<ServerPlayer>> byOwner = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -107,8 +114,25 @@ public final class ChainService {
                     member.setDeltaMovement(pull.x, motion.y + (ahead.getY() > member.getY() + 0.5 ? 0.1 : 0.0), pull.z);
                     member.hurtMarked = true;
                 }
+                if (showLink && member.level() instanceof ServerLevel serverLevel) {
+                    drawChainLink(serverLevel, ahead, member);
+                }
                 ahead = member;
             }
+        }
+    }
+
+    /** Trace une « laisse » de fumée grise entre deux entités enchaînées (serveur, fiable). */
+    private static void drawChainLink(ServerLevel level, Entity from, Entity to) {
+        Vec3 a = from.position().add(0.0D, from.getBbHeight() * 0.5D, 0.0D);
+        Vec3 b = to.position().add(0.0D, to.getBbHeight() * 0.5D, 0.0D);
+        double dist = a.distanceTo(b);
+        int points = Math.max(2, Math.min(20, (int) (dist * 2.0D)));
+        for (int i = 1; i < points; i++) {
+            double t = (double) i / points;
+            level.sendParticles(ParticleTypes.SMOKE,
+                    a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t,
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }
 
