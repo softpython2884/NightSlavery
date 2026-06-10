@@ -9,11 +9,16 @@ import fr.night.slavemc.item.SlaveKeyItem;
 import fr.night.slavemc.item.SlaveScepterItem;
 import fr.night.slavemc.item.WantedPosterItem;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 
 import java.util.function.Function;
 
@@ -42,10 +47,16 @@ public final class ModItems {
     public static final Item SLAVE_CHAINS = register("slave_chains",
             SlaveChainsItem::new, new Item.Properties().stacksTo(1));
 
-    /** Fers aux pieds (« boulet ») : forcés dans le slot bottes de l'esclave ; portent l'usure d'évasion. */
+    /** Asset d'équipement des fers (rendu de l'armure aux pieds). */
+    public static final ResourceKey<EquipmentAsset> SHACKLES_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, SlaveMC.id("shackles"));
+
+    /** Fers aux pieds (« boulet ») : forcés dans le slot bottes de l'esclave ; visibles (equipment asset) ; usure d'évasion. */
     public static final Item FOOT_SHACKLES = register("foot_shackles",
             Item::new, new Item.Properties().stacksTo(1)
-                    .component(ModComponents.ESCAPE_DAMAGE, 0));
+                    .component(ModComponents.ESCAPE_DAMAGE, 0)
+                    .component(DataComponents.EQUIPPABLE,
+                            Equippable.builder(EquipmentSlot.FEET).setAsset(SHACKLES_ASSET).build()));
 
     // P8 — détention
     /** Chaînes de prisonnier : sur un joueur K.O., l'emprisonnent (sans asservir). */
