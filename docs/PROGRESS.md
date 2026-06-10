@@ -31,7 +31,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 **➡ BLOC A TERMINÉ le 2026-06-10 (~12h00).** 8 commits, ~90 fichiers, 10 textures générées, 4 mixins actifs sans erreur, serveur headless vert à chaque phase. Reprise : **P10** (socle villageois — lire ENTITY_ECONOMY_DESIGN §0-3 + ARCHITECTURE §5 avant de coder le VillagerMixin).
 
 ## Bloc B — Villageois + économie
-- [ ] **P10** Socle entités (attachment `VILLAGER_JOB`, enums, `JobAccess`, Goals vides, `VillagerMixin`)
+- [x] **P10** Socle entités : attachment `VILLAGER_JOB` (nullable, sans init), enums + `VillagerJobData`+codec, `JobAccess`, `JobTuning`, **`VillagerMixin`** (annule `customServerAiStep` si managé → cerveau suspendu, nos Goals prendront le relais), `/slave debug villager worker|guard|prisoner`. Build vert, mixin OK runtime. (commit 062dbe6)
 - [ ] **P11** Garde : équipement + tenir poste / rondes (sans combat)
 - [ ] **P12** Garde combat melee + ciblage (immobile / riposte+protège proprio / mobs)
 - [ ] **P13** Garde à distance (arc + arbalète)
