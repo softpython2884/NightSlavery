@@ -8,6 +8,7 @@ import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -97,6 +98,8 @@ public final class KoServerEvents {
 
         // Connexion / déconnexion
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> KoManager.sync(handler.getPlayer()));
+        // Respawn : resync (le nouveau joueur n'est pas à terre → coupe l'overlay K.O.)
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> KoManager.sync(newPlayer));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> KoManager.onDisconnect(handler.getPlayer()));
 
         // Filet de sécurité : si malgré tout un joueur K.O. « meurt », on log (le mixin doit l'empêcher avant).

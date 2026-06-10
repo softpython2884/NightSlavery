@@ -24,6 +24,11 @@ public final class KoOverlay {
             if (mc.player == null || mc.level == null) {
                 return;
             }
+            // Mort en étant K.O. : on coupe l'overlay (sinon il reste affiché après le respawn).
+            if (mc.player.isDeadOrDying()) {
+                ClientState.koDowned = false;
+                return;
+            }
             int width = guiGraphics.guiWidth();
             int height = guiGraphics.guiHeight();
 
