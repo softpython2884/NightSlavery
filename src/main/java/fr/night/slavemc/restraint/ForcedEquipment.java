@@ -56,6 +56,32 @@ public final class ForcedEquipment {
         return shackles;
     }
 
+    public static ItemStack lockedChainmailChest(ServerPlayer context) {
+        return lock(new ItemStack(Items.CHAINMAIL_CHESTPLATE), context);
+    }
+
+    public static ItemStack lockedChainmailLegs(ServerPlayer context) {
+        return lock(new ItemStack(Items.CHAINMAIL_LEGGINGS), context);
+    }
+
+    /** Tenue de prisonnier : cotte de mailles (plastron + jambières), sans casque ni bottes. */
+    public static void applyPrisonerOutfit(ServerPlayer captive) {
+        ItemStack head = captive.getItemBySlot(EquipmentSlot.HEAD).copy();
+        ItemStack chest = captive.getItemBySlot(EquipmentSlot.CHEST).copy();
+        ItemStack legs = captive.getItemBySlot(EquipmentSlot.LEGS).copy();
+        ItemStack feet = captive.getItemBySlot(EquipmentSlot.FEET).copy();
+        CaptiveStateManager.update(captive, data ->
+                data.withArmorBackup(Optional.of(new ArmorBackup(head, chest, legs, feet))));
+        giveBack(captive, captive.getItemBySlot(EquipmentSlot.HEAD));
+        giveBack(captive, captive.getItemBySlot(EquipmentSlot.CHEST));
+        giveBack(captive, captive.getItemBySlot(EquipmentSlot.LEGS));
+        giveBack(captive, captive.getItemBySlot(EquipmentSlot.FEET));
+        captive.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        captive.setItemSlot(EquipmentSlot.CHEST, lockedChainmailChest(captive));
+        captive.setItemSlot(EquipmentSlot.LEGS, lockedChainmailLegs(captive));
+        captive.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+    }
+
     /** Pose l'équipement forcé : rend l'armure d'origine + équipe cuivre/fers verrouillés. */
     public static void apply(ServerPlayer captive) {
         // 1) Sauvegarde + restitution de l'armure d'origine

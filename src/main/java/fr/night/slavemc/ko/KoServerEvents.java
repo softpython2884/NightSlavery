@@ -1,8 +1,10 @@
 package fr.night.slavemc.ko;
 
+import fr.night.slavemc.capture.CapturePipeline;
 import fr.night.slavemc.menu.KoLootMenu;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
+import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -21,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
  *  - coup de matraque sur un joueur affaibli → K.O. (au lieu de dégâts)
  *  - tick d'immobilisation / relevage auto
  *  - resynchro à la connexion, nettoyage à la déconnexion
- * (L'interception « coup létal → K.O. » est dans mixin/LivingEntityHurtMixin.)
+ * (L'interception « coup létal → K.O. » est dans mixin/ServerPlayerHurtMixin.)
  */
 public final class KoServerEvents {
     private KoServerEvents() {
@@ -63,6 +65,10 @@ public final class KoServerEvents {
                     || viewer == target
                     || !KoManager.isDowned(target)
                     || !viewer.getItemInHand(hand).isEmpty()) {
+                return InteractionResult.PASS; // fouille = MAIN VIDE uniquement (chaînes/sceptre/clé passent)
+            }
+            // Pas de fouille si la capture est déjà lancée / la cible déjà captive.
+            if (CapturePipeline.isPending(target) || CaptiveStateManager.isCaptive(target)) {
                 return InteractionResult.PASS;
             }
             if (!((ServerLevel) level).getGameRules().get(ModGameRules.ALLOW_KO_LOOTING)) {

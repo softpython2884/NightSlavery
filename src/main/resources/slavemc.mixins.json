@@ -4,9 +4,9 @@
   "package": "fr.night.slavemc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityHurtMixin",
     "MobGoalsAccessor",
     "PlayerPoseMixin",
+    "ServerPlayerHurtMixin",
     "SlotMayPickupMixin",
     "VillagerMixin"
   ],

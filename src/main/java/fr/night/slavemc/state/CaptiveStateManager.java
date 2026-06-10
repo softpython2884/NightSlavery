@@ -7,6 +7,7 @@ import fr.night.slavemc.registry.ModAttachments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Optional;
@@ -92,6 +93,7 @@ public final class CaptiveStateManager {
                 .withEnslavedAt(captive.level().getGameTime())
                 .withEscapeProgress(0));
         registry(captive).registerCaptive(ownerId, refOf(captive));
+        restorePlayerGameMode(captive); // un prisonnier asservi sort du mode Aventure
         SlaveMC.LOGGER.info("[SlaveMC] {} est maintenant l'esclave de {}", captive.getName().getString(), ownerId);
     }
 
@@ -111,7 +113,20 @@ public final class CaptiveStateManager {
         requireServer(captive);
         set(captive, CaptiveData.DEFAULT);
         registry(captive).unregisterCaptive(captive.getUUID());
+        restorePlayerGameMode(captive);
         SlaveMC.LOGGER.info("[SlaveMC] {} est libre", captive.getName().getString());
+    }
+
+    /** Restaure le gamemode d'un joueur emprisonné (mémorisé avant l'Aventure). */
+    private static void restorePlayerGameMode(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player) {
+            Integer prev = player.getAttached(ModAttachments.PREV_GAMEMODE);
+            if (prev != null) {
+                GameType gt = GameType.byId(prev);
+                player.setGameMode(gt != null ? gt : GameType.SURVIVAL);
+                player.removeAttached(ModAttachments.PREV_GAMEMODE);
+            }
+        }
     }
 
     // ------------------------------------------------------------------

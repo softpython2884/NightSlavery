@@ -46,7 +46,7 @@ public class PrisonerChainsItem extends Item {
             return InteractionResult.FAIL;
         }
         KoManager.recover(victim);
-        CaptiveStateManager.imprison(victim, owner.getUUID());
+        fr.night.slavemc.capture.PlayerPrison.imprison(victim, owner.getUUID());
 
         // La clé du prisonnier pour le geôlier
         ItemStack key = SlaveKeyItem.makeFor(victim);

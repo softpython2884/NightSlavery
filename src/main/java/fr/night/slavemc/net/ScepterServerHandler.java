@@ -22,6 +22,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,8 +62,16 @@ public final class ScepterServerHandler {
                     d -> d.withFlags(d.flags().withBouletOn(!d.flags().bouletOn())));
             case TOGGLE_WEAPONS -> CaptiveStateManager.update(target,
                     d -> d.withFlags(d.flags().withWeaponsAllowed(!d.flags().weaponsAllowed())));
-            case TOGGLE_SWORD -> CaptiveStateManager.update(target,
-                    d -> d.withFlags(d.flags().withSwordBlockOn(!d.flags().swordBlockOn())));
+            case TOGGLE_HEAVY_BOULET -> {
+                if (CaptiveStateManager.get(target).flags().heavyBoulet()) {
+                    CaptiveStateManager.update(target, d -> d.withFlags(d.flags().withHeavyBoulet(false)));
+                } else if (consumeIron(owner, 2)) {
+                    CaptiveStateManager.update(target, d -> d.withFlags(d.flags().withHeavyBoulet(true)));
+                    owner.displayClientMessage(Component.translatable("slavemc.message.heavy_boulet_on"), true);
+                } else {
+                    owner.displayClientMessage(Component.translatable("slavemc.message.heavy_boulet_need_iron"), true);
+                }
+            }
             case TOGGLE_CHAIN -> ChainService.toggleChain(owner, target);
             case SET_MAX_DISTANCE -> {
                 int clamped = Math.max(4, Math.min(100000, payload.value()));
@@ -95,7 +104,7 @@ public final class ScepterServerHandler {
                 return; // plus captif : on ne rouvre pas le panneau
             }
             case IMPRISON -> {
-                CaptiveStateManager.imprison(target, owner.getUUID());
+                fr.night.slavemc.capture.PlayerPrison.imprison(target, owner.getUUID());
                 target.displayClientMessage(Component.translatable("slavemc.message.imprisoned_target",
                         owner.getName()), false);
             }
@@ -112,6 +121,30 @@ public final class ScepterServerHandler {
             }
         }
         sendSnapshot(owner, target);
+    }
+
+    /** Consomme {@code amount} lingots de fer dans l'inventaire du joueur. false si pas assez. */
+    private static boolean consumeIron(ServerPlayer owner, int amount) {
+        var inv = owner.getInventory();
+        int found = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(Items.IRON_INGOT)) {
+                found += inv.getItem(i).getCount();
+            }
+        }
+        if (found < amount) {
+            return false;
+        }
+        int remaining = amount;
+        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
+            var s = inv.getItem(i);
+            if (s.is(Items.IRON_INGOT)) {
+                int take = Math.min(remaining, s.getCount());
+                s.shrink(take);
+                remaining -= take;
+            }
+        }
+        return true;
     }
 
     /** (Re)envoie le panneau de gestion au propriétaire. */

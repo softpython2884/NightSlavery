@@ -29,7 +29,7 @@ public class IronChainLeashItem extends Item {
                 || !(target instanceof ServerPlayer captive)) {
             return InteractionResult.PASS;
         }
-        if (!CaptiveStateManager.isEnslaved(captive) || !CaptiveStateManager.isOwnedBy(captive, owner)) {
+        if (!CaptiveStateManager.isCaptive(captive) || !CaptiveStateManager.isOwnedBy(captive, owner)) {
             owner.displayClientMessage(Component.translatable("slavemc.message.not_your_slave"), true);
             return InteractionResult.FAIL;
         }

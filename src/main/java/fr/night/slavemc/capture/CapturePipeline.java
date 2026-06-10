@@ -90,7 +90,7 @@ public final class CapturePipeline {
             }
 
             // Entravé : lenteur lourde en continu pendant toute la tentative
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, true, false));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0, true, false));
 
             if (isNearCage(target)) {
                 if (pending.cageEnteredTick < 0) {

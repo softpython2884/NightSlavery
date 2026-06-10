@@ -13,6 +13,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,14 +27,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * La lime d'évasion : l'esclave la « brosse » sur ses fers pendant 20 s par
+ * La lime d'évasion : l'esclave la « brosse » sur ses fers pendant 8 s par
  * session (animation BRUSH, interrompue s'il bouge l'item/prend des dégâts).
- * Chaque session finie ajoute escape_per_use points d'usure (×multiplicateur la
- * nuit). À 100 : les fers cèdent → LIBRE, et le propriétaire est prévenu.
+ * Pendant le limage : Faiblesse + Lenteur + Fatigue de minage. Chaque session
+ * finie ajoute escape_per_use points d'usure (×multiplicateur la nuit, ~4
+ * sessions pour 100). À 100 : les fers cèdent → LIBRE, le propriétaire prévenu.
  */
 public class EscapeFileItem extends Item {
-    /** 20 secondes par session de limage. */
-    private static final int USE_DURATION_TICKS = 400;
+    /** 8 secondes par session de limage. */
+    private static final int USE_DURATION_TICKS = 160;
 
     public EscapeFileItem(Item.Properties properties) {
         super(properties);
@@ -56,6 +59,14 @@ public class EscapeFileItem extends Item {
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);
+        if (player instanceof ServerPlayer sp) {
+            // Limer affaiblit : le captif est vulnérable pendant la tentative
+            int dur = USE_DURATION_TICKS + 20;
+            sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dur, 0, true, false));
+            sp.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, dur, 0, true, false));
+            sp.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, dur, 0, true, false));
+            level.playSound(null, sp.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.6F, 0.9F);
+        }
         return InteractionResult.CONSUME;
     }
 

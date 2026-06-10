@@ -46,7 +46,7 @@ public final class ModGameRules {
     public static final GameRule<Integer> QUIT_PENALTY_SECONDS = GameRuleBuilder.forInteger(90)
             .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("quit_penalty_seconds"));
 
-    public static final GameRule<Integer> ESCAPE_PER_USE = GameRuleBuilder.forInteger(8)
+    public static final GameRule<Integer> ESCAPE_PER_USE = GameRuleBuilder.forInteger(25)
             .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("escape_per_use"));
 
     public static final GameRule<Integer> ESCAPE_NIGHT_MULTIPLIER = GameRuleBuilder.forInteger(2)

@@ -81,7 +81,7 @@ public final class SlaveCommand {
                         .then(Commands.argument("cible", EntityArgument.player())
                                 .then(flagNode("armes", (f, v) -> f.withWeaponsAllowed(v)))
                                 .then(flagNode("boulet", (f, v) -> f.withBouletOn(v)))
-                                .then(flagNode("epee", (f, v) -> f.withSwordBlockOn(v)))
+                                .then(flagNode("lourd", (f, v) -> f.withHeavyBoulet(v)))
                                 .then(flagNode("items", (f, v) -> f.withItemsDisabled(v)))))
                 .then(Commands.literal("free")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -175,7 +175,7 @@ public final class SlaveCommand {
         source.sendSuccess(() -> line("Distance max", String.valueOf(data.maxDistance())), false);
         source.sendSuccess(() -> line("Drapeaux", "armes=" + data.flags().weaponsAllowed()
                 + " boulet=" + data.flags().bouletOn()
-                + " épéeBloquée=" + data.flags().swordBlockOn()
+                + " bouletRenforcé=" + data.flags().heavyBoulet()
                 + " itemsBloqués=" + data.flags().itemsDisabled()
                 + " enchaîné=" + data.flags().chainedToOwner()), false);
         source.sendSuccess(() -> line("Objectifs", data.objectives().isEmpty() ? "aucun"
@@ -193,14 +193,17 @@ public final class SlaveCommand {
         ServerPlayer target = EntityArgument.getPlayer(ctx, "cible");
         String idStr = StringArgumentType.getString(ctx, "id");
         int count = IntegerArgumentType.getInteger(ctx, "nombre");
-        Identifier id = Identifier.tryParse(idStr);
+        // Préfixe « # » → cible un TAG (ex. #minecraft:logs = toute bûche).
+        boolean tag = idStr.startsWith("#");
+        String parseStr = tag ? idStr.substring(1) : idStr;
+        Identifier id = Identifier.tryParse(parseStr);
         if (id == null) {
             ctx.getSource().sendFailure(Component.literal("Identifiant invalide : " + idStr));
             return 0;
         }
         CaptiveStateManager.update(target, d -> {
             List<Objective> objectives = new ArrayList<>(d.objectives());
-            objectives.add(new Objective(type, id, count, 0));
+            objectives.add(new Objective(type, id, count, 0, tag));
             return d.withObjectives(objectives);
         });
         target.displayClientMessage(Component.translatable("slavemc.message.objective_assigned",

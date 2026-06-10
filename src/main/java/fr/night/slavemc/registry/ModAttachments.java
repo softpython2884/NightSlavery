@@ -39,6 +39,12 @@ public final class ModAttachments {
             builder -> builder.initializer(() -> WorkerInventory.EMPTY).persistent(WorkerInventory.CODEC)
     );
 
+    /** Gamemode d'un joueur AVANT son emprisonnement (restauré à la libération/asservissement). */
+    public static final AttachmentType<Integer> PREV_GAMEMODE = AttachmentRegistry.create(
+            SlaveMC.id("prev_gamemode"),
+            builder -> builder.persistent(com.mojang.serialization.Codec.INT)
+    );
+
     public static void init() {
         // Chargement de classe = enregistrement.
     }

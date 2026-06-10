@@ -82,7 +82,7 @@ public final class ChainService {
         Map<UUID, List<ServerPlayer>> byOwner = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CaptiveData data = CaptiveStateManager.get(player);
-            if (data.isEnslaved() && data.flags().chainedToOwner() && data.owner().isPresent()) {
+            if (data.isCaptive() && data.flags().chainedToOwner() && data.owner().isPresent()) {
                 byOwner.computeIfAbsent(data.owner().get(), k -> new ArrayList<>()).add(player);
             }
         }

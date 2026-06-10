@@ -28,6 +28,17 @@ public final class EquipmentGuard {
         clock = 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CaptiveData data = CaptiveStateManager.get(player);
+            if (data.isImprisoned()) {
+                // Prisonnier : Lenteur + cotte de mailles maintenue
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false));
+                if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.CHEST))) {
+                    player.setItemSlot(EquipmentSlot.CHEST, ForcedEquipment.lockedChainmailChest(player));
+                }
+                if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.LEGS))) {
+                    player.setItemSlot(EquipmentSlot.LEGS, ForcedEquipment.lockedChainmailLegs(player));
+                }
+                continue;
+            }
             if (!data.isEnslaved()) {
                 continue;
             }
@@ -41,12 +52,13 @@ public final class EquipmentGuard {
             if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.FEET))) {
                 player.setItemSlot(EquipmentSlot.FEET, ForcedEquipment.lockedShackles(player));
             }
-            // Le boulet : Lenteur permanente tant qu'actif
+            // Le boulet : Lenteur permanente tant qu'actif (II si fers renforcés)
             if (data.flags().bouletOn()) {
-                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false));
+                int amplifier = data.flags().heavyBoulet() ? 1 : 0;
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, amplifier, true, false));
             }
-            // Épée interdite : on lui retire l'arme de la main (retour inventaire, sinon au sol)
-            if (data.flags().swordBlockOn()) {
+            // Armes interdites : on confisque l'arme de la main (retour inventaire, sinon au sol)
+            if (!data.flags().weaponsAllowed()) {
                 var held = player.getMainHandItem();
                 if (Weapons.isWeapon(held)) {
                     var copy = held.copy();
@@ -56,7 +68,7 @@ public final class EquipmentGuard {
                         player.drop(copy, false);
                     }
                     player.displayClientMessage(
-                            net.minecraft.network.chat.Component.translatable("slavemc.message.sword_stripped"), true);
+                            net.minecraft.network.chat.Component.translatable("slavemc.message.weapon_confiscated"), true);
                 }
             }
         }

@@ -46,8 +46,8 @@ public class ScepterManageScreen extends Screen {
         addRenderableWidget(Button.builder(toggleLabel("slavemc.btn.weapons", snapshot.flags().weaponsAllowed()),
                 b -> send(Action.TOGGLE_WEAPONS, 0)).bounds(left, y, w, h).build());
         y += gap;
-        addRenderableWidget(Button.builder(toggleLabel("slavemc.btn.sword", snapshot.flags().swordBlockOn()),
-                b -> send(Action.TOGGLE_SWORD, 0)).bounds(left, y, w, h).build());
+        addRenderableWidget(Button.builder(toggleLabel("slavemc.btn.heavy_boulet", snapshot.flags().heavyBoulet()),
+                b -> send(Action.TOGGLE_HEAVY_BOULET, 0)).bounds(left, y, w, h).build());
         y += gap;
         addRenderableWidget(Button.builder(toggleLabel("slavemc.btn.chain", snapshot.flags().chainedToOwner()),
                 b -> send(Action.TOGGLE_CHAIN, 0)).bounds(left, y, w, h).build());

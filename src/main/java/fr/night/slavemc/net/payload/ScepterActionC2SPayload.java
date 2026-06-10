@@ -20,7 +20,7 @@ public record ScepterActionC2SPayload(UUID target, byte actionOrdinal, int value
     public enum Action {
         TOGGLE_BOULET,
         TOGGLE_WEAPONS,
-        TOGGLE_SWORD,
+        TOGGLE_HEAVY_BOULET,
         TOGGLE_CHAIN,
         SET_MAX_DISTANCE,
         SET_ANCHOR_HERE,

@@ -30,17 +30,18 @@ public final class ObjectiveTracker {
     public static void register() {
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (!level.isClientSide() && player instanceof ServerPlayer sp) {
-                advance(sp, ObjectiveType.BREAK_BLOCK, BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+                advance(sp, ObjectiveType.BREAK_BLOCK, BuiltInRegistries.BLOCK.getKey(state.getBlock()), state);
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (damageSource.getEntity() instanceof ServerPlayer killer) {
-                advance(killer, ObjectiveType.KILL_ENTITY, BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+                advance(killer, ObjectiveType.KILL_ENTITY, BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()), null);
             }
         });
     }
 
-    private static void advance(ServerPlayer player, ObjectiveType type, Identifier target) {
+    private static void advance(ServerPlayer player, ObjectiveType type, Identifier target,
+                                net.minecraft.world.level.block.state.BlockState state) {
         CaptiveData data = CaptiveStateManager.get(player);
         if (!data.isEnslaved() || data.objectives().isEmpty()) {
             return;
@@ -49,14 +50,14 @@ public final class ObjectiveTracker {
         int completedNow = 0;
         List<Objective> updated = new ArrayList<>(data.objectives().size());
         for (Objective objective : data.objectives()) {
-            if (objective.type() == type && objective.target().equals(target) && !objective.isComplete()) {
+            if (objective.matches(type, target, state)) {
                 Objective progressed = objective.withProgress(1);
                 updated.add(progressed);
                 changed = true;
                 if (progressed.isComplete()) {
                     completedNow++;
                     player.displayClientMessage(Component.translatable("slavemc.message.objective_done",
-                            target.toString()), false);
+                            progressed.label()), false);
                 } else if (progressed.current() % 10 == 0) {
                     player.displayClientMessage(Component.translatable("slavemc.message.objective_progress",
                             progressed.current(), progressed.required()), true);
