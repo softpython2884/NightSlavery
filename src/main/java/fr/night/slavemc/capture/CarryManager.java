@@ -30,6 +30,8 @@ public final class CarryManager {
 
     private static final Map<UUID, UUID> CARRIER_TO_CARRIED = new HashMap<>();
     private static final Map<UUID, UUID> CARRIED_TO_CARRIER = new HashMap<>();
+    /** Dernier tick de bascule par porteur — le clic droit entité fire 2× (interactAt+interact). */
+    private static final Map<UUID, Long> LAST_TOGGLE_TICK = new HashMap<>();
 
     public static boolean isCarried(UUID who) {
         return CARRIED_TO_CARRIER.containsKey(who);
@@ -41,6 +43,12 @@ public final class CarryManager {
 
     /** Bascule : démarre le portage, ou le dépose si on portait déjà cette cible. */
     public static void handleToggle(ServerPlayer carrier, int targetId) {
+        long now = carrier.level().getGameTime();
+        Long last = LAST_TOGGLE_TICK.get(carrier.getUUID());
+        if (last != null && now - last < 5L) {
+            return; // anti double-fire : un seul clic = une seule bascule
+        }
+        LAST_TOGGLE_TICK.put(carrier.getUUID(), now);
         Entity entity = carrier.level().getEntity(targetId);
         if (!(entity instanceof ServerPlayer target) || target == carrier) {
             return;

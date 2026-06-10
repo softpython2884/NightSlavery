@@ -40,7 +40,7 @@ public final class ModGameRules {
     public static final GameRule<Integer> DEFAULT_MAX_DISTANCE = GameRuleBuilder.forInteger(300)
             .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("default_max_distance"));
 
-    public static final GameRule<Integer> ANCHOR_RADIUS_DEFAULT = GameRuleBuilder.forInteger(300)
+    public static final GameRule<Integer> ANCHOR_RADIUS_DEFAULT = GameRuleBuilder.forInteger(32)
             .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("anchor_radius_default"));
 
     public static final GameRule<Integer> QUIT_PENALTY_SECONDS = GameRuleBuilder.forInteger(90)

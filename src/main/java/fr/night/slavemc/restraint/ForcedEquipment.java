@@ -64,40 +64,54 @@ public final class ForcedEquipment {
         return lock(new ItemStack(Items.CHAINMAIL_LEGGINGS), context);
     }
 
-    /** Tenue de prisonnier : cotte de mailles (plastron + jambières), sans casque ni bottes. */
-    public static void applyPrisonerOutfit(ServerPlayer captive) {
-        ItemStack head = captive.getItemBySlot(EquipmentSlot.HEAD).copy();
-        ItemStack chest = captive.getItemBySlot(EquipmentSlot.CHEST).copy();
-        ItemStack legs = captive.getItemBySlot(EquipmentSlot.LEGS).copy();
-        ItemStack feet = captive.getItemBySlot(EquipmentSlot.FEET).copy();
-        CaptiveStateManager.update(captive, data ->
-                data.withArmorBackup(Optional.of(new ArmorBackup(head, chest, legs, feet))));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.HEAD));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.CHEST));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.LEGS));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.FEET));
-        captive.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        captive.setItemSlot(EquipmentSlot.CHEST, lockedChainmailChest(captive));
-        captive.setItemSlot(EquipmentSlot.LEGS, lockedChainmailLegs(captive));
-        captive.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+
+    private static boolean isGenuine(ItemStack stack) {
+        return !stack.isEmpty() && !isLocked(stack);
     }
 
-    /** Pose l'équipement forcé : rend l'armure d'origine + équipe cuivre/fers verrouillés. */
-    public static void apply(ServerPlayer captive) {
-        // 1) Sauvegarde + restitution de l'armure d'origine
-        ItemStack head = captive.getItemBySlot(EquipmentSlot.HEAD).copy();
-        ItemStack chest = captive.getItemBySlot(EquipmentSlot.CHEST).copy();
-        ItemStack legs = captive.getItemBySlot(EquipmentSlot.LEGS).copy();
-        ItemStack feet = captive.getItemBySlot(EquipmentSlot.FEET).copy();
-        CaptiveStateManager.update(captive, data ->
-                data.withArmorBackup(Optional.of(new ArmorBackup(head, chest, legs, feet))));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.HEAD));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.CHEST));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.LEGS));
-        giveBack(captive, captive.getItemBySlot(EquipmentSlot.FEET));
+    /**
+     * Vide les 4 slots d'armure avant de poser une tenue forcée :
+     *  - les pièces AUTHENTIQUES (du joueur) sont rendues à l'inventaire + sauvegardées ;
+     *  - nos pièces VERROUILLÉES (tenue précédente : cuivre/cotte/fers) sont JETÉES.
+     * Évite le doublon cuivre↔cotte de mailles au passage prisonnier↔esclave.
+     */
+    private static void returnAndClearArmor(ServerPlayer captive) {
+        ItemStack head = captive.getItemBySlot(EquipmentSlot.HEAD);
+        ItemStack chest = captive.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStack legs = captive.getItemBySlot(EquipmentSlot.LEGS);
+        ItemStack feet = captive.getItemBySlot(EquipmentSlot.FEET);
 
-        // 2) Équipement forcé (pas de casque — le visage reste découvert)
-        captive.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        // Ne sauvegarder l'armure d'origine que s'il reste des pièces authentiques
+        // (= 1er équipement forcé) ; sinon on préserve la sauvegarde existante.
+        if (isGenuine(head) || isGenuine(chest) || isGenuine(legs) || isGenuine(feet)) {
+            CaptiveStateManager.update(captive, data -> data.withArmorBackup(Optional.of(new ArmorBackup(
+                    isGenuine(head) ? head.copy() : ItemStack.EMPTY,
+                    isGenuine(chest) ? chest.copy() : ItemStack.EMPTY,
+                    isGenuine(legs) ? legs.copy() : ItemStack.EMPTY,
+                    isGenuine(feet) ? feet.copy() : ItemStack.EMPTY))));
+        }
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack current = captive.getItemBySlot(slot);
+            if (isGenuine(current)) {
+                giveBack(captive, current); // rendu au joueur
+            }
+            captive.setItemSlot(slot, ItemStack.EMPTY); // pièces verrouillées simplement jetées
+        }
+    }
+
+    /** Tenue de prisonnier : cotte de mailles (plastron + jambières), sans casque ni bottes. */
+    public static void applyPrisonerOutfit(ServerPlayer captive) {
+        returnAndClearArmor(captive);
+        captive.setItemSlot(EquipmentSlot.CHEST, lockedChainmailChest(captive));
+        captive.setItemSlot(EquipmentSlot.LEGS, lockedChainmailLegs(captive));
+    }
+
+    /** Pose l'équipement forcé d'esclave : armure cuivre (plastron+jambières) + fers, sans casque. */
+    public static void apply(ServerPlayer captive) {
+        returnAndClearArmor(captive);
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChestplate(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedLeggings(captive));
         captive.setItemSlot(EquipmentSlot.FEET, lockedShackles(captive));

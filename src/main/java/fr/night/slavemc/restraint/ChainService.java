@@ -34,8 +34,8 @@ public final class ChainService {
 
     private static final double FOLLOW_START = 4.0D;
     private static final double PULL_STRENGTH = 0.35D;
-    private static final int ANCHOR_CHECK_INTERVAL = 20;
-    private static int anchorClock = 0;
+    /** Au-delà de cette marge hors zone, on téléporte sur la frontière (anti-perle/blink). */
+    private static final double ANCHOR_HARD_TP_MARGIN = 6.0D;
 
     // ------------------------------------------------------------------
     // Enchaîner / détacher
@@ -70,10 +70,7 @@ public final class ChainService {
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             followTick(server);
-            if (++anchorClock >= ANCHOR_CHECK_INTERVAL) {
-                anchorClock = 0;
-                anchorTick(server);
-            }
+            anchorTick(server);
         });
     }
 
@@ -115,6 +112,11 @@ public final class ChainService {
         }
     }
 
+    /**
+     * Laisse-retour d'ancre : un esclave qui FRANCHIT le rayon est REPOUSSÉ vers le
+     * centre (vélocité, pas de TP brutal) — comme un mur élastique. TP de sécurité
+     * seulement s'il passe largement la frontière (perle de l'ender, etc.).
+     */
     private static void anchorTick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CaptiveData data = CaptiveStateManager.get(player);
@@ -127,16 +129,34 @@ public final class ChainService {
             }
             Anchor anchor = anchorOpt.get();
             if (!player.level().dimension().equals(anchor.dimension())) {
-                continue; // changement de dimension : géré plus tard (P8 punition / TP retour)
+                continue;
             }
-            if (!anchor.contains(player)) {
-                player.teleportTo(anchor.center().getX() + 0.5D,
-                        anchor.center().getY() + 1.0D,
-                        anchor.center().getZ() + 0.5D);
+            double cx = anchor.center().getX() + 0.5D;
+            double cz = anchor.center().getZ() + 0.5D;
+            double dx = player.getX() - cx;
+            double dz = player.getZ() - cz;
+            double horiz = Math.sqrt(dx * dx + dz * dz);
+            int radius = anchor.radius();
+            if (horiz <= radius || horiz < 1.0E-4) {
+                continue;
+            }
+            double overshoot = horiz - radius;
+            if (overshoot > ANCHOR_HARD_TP_MARGIN) {
+                // Trop loin (téléport/perle) : on le replace pile sur la frontière.
+                double scale = radius / horiz;
+                player.teleportTo(cx + dx * scale, player.getY(), cz + dz * scale);
+            } else {
+                // Repoussement élastique vers le centre.
+                Vec3 inward = new Vec3(-dx, 0.0D, -dz).normalize();
+                double strength = Math.min(0.5D, 0.12D + overshoot * 0.08D);
+                Vec3 motion = player.getDeltaMovement();
+                player.setDeltaMovement(inward.x * strength, motion.y, inward.z * strength);
+                player.hurtMarked = true;
+            }
+            if (player.tickCount % 20 == 0) {
                 player.displayClientMessage(Component.translatable("slavemc.message.anchor_pulled"), true);
                 player.level().playSound(null, player.blockPosition(),
-                        SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0F, 0.6F);
-                SlaveMC.LOGGER.debug("[SlaveMC] {} rappelé à son ancre", player.getName().getString());
+                        SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.6F, 0.7F);
             }
         }
     }
