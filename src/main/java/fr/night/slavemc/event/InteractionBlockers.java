@@ -1,6 +1,7 @@
 package fr.night.slavemc.event;
 
 import fr.night.slavemc.ko.KoManager;
+import fr.night.slavemc.restraint.Weapons;
 import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -47,10 +48,25 @@ public final class InteractionBlockers {
         }
     }
 
+    /** L'esclave a-t-il interdiction d'utiliser CETTE arme ? */
+    private static boolean weaponForbidden(Player player, net.minecraft.world.item.ItemStack held) {
+        if (player.level().isClientSide()) {
+            return false;
+        }
+        CaptiveData data = CaptiveStateManager.get(player);
+        return data.isEnslaved() && !data.flags().weaponsAllowed() && Weapons.isWeapon(held);
+    }
+
     public static void register() {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (cannotAct(player)) {
                 feedback(player);
+                return InteractionResult.FAIL;
+            }
+            if (weaponForbidden(player, player.getItemInHand(hand))) {
+                if (player instanceof ServerPlayer sp) {
+                    sp.displayClientMessage(Component.translatable("slavemc.message.weapons_forbidden"), true);
+                }
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;
@@ -75,6 +91,12 @@ public final class InteractionBlockers {
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
             if (cannotAct(player)) {
                 feedback(player);
+                return InteractionResult.FAIL;
+            }
+            if (weaponForbidden(player, player.getItemInHand(hand))) {
+                if (player instanceof ServerPlayer sp) {
+                    sp.displayClientMessage(Component.translatable("slavemc.message.weapons_forbidden"), true);
+                }
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;

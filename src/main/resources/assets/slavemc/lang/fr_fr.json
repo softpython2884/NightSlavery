@@ -28,6 +28,8 @@
   "slavemc.message.freed_owner": "Vous avez libéré %s. La clé se brise.",
   "slavemc.message.self_freed": "Vous tournez la clé… et brisez vos propres chaînes. LIBRE !",
   "slavemc.message.self_liberation_disabled": "L'auto-libération est désactivée sur ce serveur.",
+  "slavemc.message.weapons_forbidden": "Votre maître vous interdit les armes.",
+  "slavemc.message.sword_stripped": "On vous confisque votre arme !",
 
   "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
   "slavemc.menu.ko_loot": "Fouille : %s",

@@ -45,6 +45,20 @@ public final class EquipmentGuard {
             if (data.flags().bouletOn()) {
                 player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false));
             }
+            // Épée interdite : on lui retire l'arme de la main (retour inventaire, sinon au sol)
+            if (data.flags().swordBlockOn()) {
+                var held = player.getMainHandItem();
+                if (Weapons.isWeapon(held)) {
+                    var copy = held.copy();
+                    player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                            net.minecraft.world.item.ItemStack.EMPTY);
+                    if (!player.getInventory().add(copy)) {
+                        player.drop(copy, false);
+                    }
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.translatable("slavemc.message.sword_stripped"), true);
+                }
+            }
         }
     }
 }
