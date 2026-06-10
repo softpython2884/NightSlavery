@@ -7,6 +7,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.night.slavemc.capture.EnslavementService;
+import fr.night.slavemc.entity.ai.JobAccess;
+import fr.night.slavemc.entity.data.JobRole;
 import fr.night.slavemc.persistence.CaptiveRef;
 import fr.night.slavemc.persistence.SlaveRegistryState;
 import fr.night.slavemc.registry.ModBlocks;
@@ -26,8 +28,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.villager.Villager;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -122,7 +126,37 @@ public final class SlaveCommand {
                                         .executes(SlaveCommand::debugImprison)))
                         .then(Commands.literal("free")
                                 .then(Commands.argument("cible", EntityArgument.player())
-                                        .executes(SlaveCommand::debugFree)))));
+                                        .executes(SlaveCommand::debugFree)))
+                        .then(Commands.literal("villager")
+                                .then(Commands.literal("worker")
+                                        .executes(ctx -> debugVillager(ctx, JobRole.WORKER)))
+                                .then(Commands.literal("guard")
+                                        .executes(ctx -> debugVillager(ctx, JobRole.GUARD)))
+                                .then(Commands.literal("prisoner")
+                                        .executes(ctx -> debugVillager(ctx, JobRole.PRISONER))))));
+    }
+
+    /** Convertit le villageois le plus proche (≤10 m) en captif du rôle donné — test du VillagerMixin. */
+    private static int debugVillager(CommandContext<CommandSourceStack> ctx, JobRole role)
+            throws CommandSyntaxException {
+        ServerPlayer owner = ctx.getSource().getPlayerOrException();
+        Villager villager = owner.level()
+                .getEntitiesOfClass(Villager.class, owner.getBoundingBox().inflate(10.0))
+                .stream().min(Comparator.comparingDouble(v -> v.distanceToSqr(owner))).orElse(null);
+        if (villager == null) {
+            ctx.getSource().sendFailure(Component.literal("Aucun villageois à proximité (10 m)."));
+            return 0;
+        }
+        if (role == JobRole.PRISONER) {
+            CaptiveStateManager.imprison(villager, owner.getUUID());
+        } else {
+            CaptiveStateManager.enslave(villager, owner.getUUID());
+        }
+        JobAccess.update(villager, d -> d.withRole(role));
+        villager.getNavigation().stop();
+        ctx.getSource().sendSuccess(() -> Component.literal("Villageois converti en " + role.getSerializedName()
+                + " (cerveau suspendu).").withStyle(ChatFormatting.GREEN), true);
+        return 1;
     }
 
     // ------------------------------------------------------------------

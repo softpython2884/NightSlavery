@@ -6,7 +6,8 @@
   "mixins": [
     "LivingEntityHurtMixin",
     "PlayerPoseMixin",
-    "SlotMayPickupMixin"
+    "SlotMayPickupMixin",
+    "VillagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

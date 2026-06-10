@@ -38,4 +38,24 @@ Format : `[ ]` à tester · `[x]` validé · `[!]` bug constaté (décris-le en 
 - [ ] Avec 2 esclaves enchaînés : **file indienne** (le 2e suit le 1er).
 - [ ] Poser une **Magnétite**, `/slave anchor set B <x y z>` puis `/slave anchor radius B 10` : si B sort du rayon → téléporté au bloc avec le message « La magnétite vous rappelle… ».
 
-*(les sections suivantes seront ajoutées au fil des phases)*
+## P7 — Sceptre (2 joueurs, A possède B)
+- [ ] Clic droit sur B avec le **Sceptre** → panneau « Gestion : B » : état, distance, usure des fers.
+- [ ] Chaque toggle (Boulet/Armes/Épée/Enchaîné) répond et l'écran se rafraîchit ; -50/+50 change la distance max.
+- [ ] « Ancre ici » en étant debout SUR une magnétite → ancre posée ; sinon message d'erreur.
+- [ ] « Fouiller l'inventaire » → coffre 9×4 avec l'inventaire de B.
+- [ ] « LIBÉRER » → B libre, armure forcée retirée.
+- [ ] Maj+clic droit dans le vide → **tableau de bord** listant tous tes captifs (● en ligne / ○ hors ligne).
+
+## P8 — Prison & déconnexion (2 joueurs)
+- [ ] **Chaînes de prisonnier** sur un joueur K.O. → emprisonné direct (pas d'armure cuivre), clé reçue.
+- [ ] Le prisonnier ne peut RIEN faire (ni bloc, ni item, ni attaque).
+- [ ] Écran pause du prisonnier : le bouton « Se déconnecter » est grisé « Vous êtes emprisonné… ».
+- [ ] S'il se déconnecte quand même (alt+F4) : à la reconnexion → Faim + Fatigue + Lenteur ~90 s + message.
+
+## P9 — Évasion & objectifs (en tant qu'esclave)
+- [ ] **Lime d'évasion** maintenue clic droit : animation de brossage 20 s → « Fers limés : X/100 » ; plus rapide la nuit.
+- [ ] À 100 : son de chaîne brisée, libéré, le propriétaire reçoit « …s'est ÉCHAPPÉ ! ».
+- [ ] OP : `/slave objective add <esclave> break minecraft:oak_log 10` → l'esclave casse 10 bûches → messages de progression → « Objectif accompli » → à 100 de liberté : **AFFRANCHI**.
+- [ ] `/slave info <esclave>` montre le détail des objectifs.
+
+*(Bloc B — villageois : sections à venir)*

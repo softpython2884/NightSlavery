@@ -24,9 +24,11 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 - [x] **P4** Capture : chaînes → cage 45 s (proximité 3×3×3, reset si sortie, fatigue 2 min) → asservissement (cuivre VANILLA verrouillé + fers custom + enclume + clé liée + auto-libération)
 - [x] **P5** Verrou équipement (Binding Curse + SlotMayPickupMixin + re-pose tick) + armes interdites (component WEAPON) + confiscation si épée bloquée
 - [x] **P6** Suivi forcé vélocité+TP, file indienne stateless (tri par distance), ancre magnétite (TP retour), `/chaine`, `/slave anchor|maxdist|flag|free`
-- [ ] **P7** Sceptre (menu individuel + tableau de bord) + fouille inventaire esclave + `/slave` étendu
-- [ ] **P8** Prison joueur (tout bloqué) + bouton quitter (mixin client + punition reco)
-- [ ] **P9** Évasion (lime 20 s, +rapide la nuit) + objectifs + piste de liberté + auto-libération clé
+- [x] **P7** Sceptre : panneau de gestion (toggles, distance, ancre, emprisonner/asservir/libérer) + tableau de bord + fouille inventaire esclave — écrans client purs + actions C2S validées serveur
+- [x] **P8** Prison joueur (chaînes de prisonnier sur K.O., clé au geôlier) + bouton Quitter désactivé si prisonnier (mixin défensif) + punition à la reco (Faim+Fatigue+Lenteur, persistante)
+- [x] **P9** Évasion (lime 20 s animation BRUSH, ×2 la nuit, libération à 100 + proprio notifié) + objectifs break/kill + liberté (affranchissement auto) + `/slave objective`
+
+**➡ BLOC A TERMINÉ le 2026-06-10 (~12h00).** 8 commits, ~90 fichiers, 10 textures générées, 4 mixins actifs sans erreur, serveur headless vert à chaque phase. Reprise : **P10** (socle villageois — lire ENTITY_ECONOMY_DESIGN §0-3 + ARCHITECTURE §5 avant de coder le VillagerMixin).
 
 ## Bloc B — Villageois + économie
 - [ ] **P10** Socle entités (attachment `VILLAGER_JOB`, enums, `JobAccess`, Goals vides, `VillagerMixin`)
