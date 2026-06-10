@@ -1,6 +1,6 @@
 package fr.night.slavemc.item;
 
-import fr.night.slavemc.capture.CapturePipeline;
+import fr.night.slavemc.capture.PlayerPrison;
 import fr.night.slavemc.ko.KoManager;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.state.CaptiveStateManager;
@@ -17,9 +17,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Chaînes d'esclave : utilisées sur un joueur À TERRE, elles démarrent la
- * tentative de capture (le joueur doit ensuite être maintenu en cage).
- * (La capture de villageois arrive au Bloc B.)
+ * Chaînes d'esclave : sur un joueur À TERRE, le MENOTTENT (prisonnier) pour qu'on
+ * puisse le porter sans qu'il s'échappe. Il devient esclave une fois ENFERMÉ DANS
+ * UNE CAGE le temps requis (la cage est le dispositif d'asservissement).
  */
 public class SlaveChainsItem extends Item {
     public SlaveChainsItem(Item.Properties properties) {
@@ -37,7 +37,7 @@ public class SlaveChainsItem extends Item {
         if (!((ServerLevel) player.level()).getGameRules().get(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
             return InteractionResult.PASS;
         }
-        if (CaptiveStateManager.isCaptive(victim) || CapturePipeline.isPending(victim)) {
+        if (CaptiveStateManager.isCaptive(victim)) {
             owner.displayClientMessage(Component.translatable("slavemc.message.already_captive"), true);
             return InteractionResult.FAIL;
         }
@@ -45,7 +45,15 @@ public class SlaveChainsItem extends Item {
             owner.displayClientMessage(Component.translatable("slavemc.message.target_not_downed"), true);
             return InteractionResult.FAIL;
         }
-        CapturePipeline.beginPending(owner, victim);
+        KoManager.recover(victim);
+        PlayerPrison.imprison(victim, owner.getUUID());
+
+        ItemStack key = SlaveKeyItem.makeFor(victim);
+        if (!owner.getInventory().add(key)) {
+            owner.drop(key, false);
+        }
+        victim.displayClientMessage(Component.translatable("slavemc.message.chained_target", owner.getName()), false);
+        owner.displayClientMessage(Component.translatable("slavemc.message.chained_owner", victim.getName()), false);
         player.level().playSound(null, victim.blockPosition(),
                 SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
         return InteractionResult.SUCCESS;

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "slavemc:broken_cage",
+    "minecraft:iron_chain",
+    "minecraft:iron_chain"
+  ],
+  "result": {
+    "count": 1,
+    "id": "slavemc:cage"
+  }
+}

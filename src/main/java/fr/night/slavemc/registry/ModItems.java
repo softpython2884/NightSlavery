@@ -67,6 +67,11 @@ public final class ModItems {
     public static final Item WANTED_POSTER = register("wanted_poster",
             WantedPosterItem::new, new Item.Properties().stacksTo(16));
 
+    // rev1.1 — cage forcée à la lime
+    /** Cage cassée : restes d'une cage forcée. Se répare avec 2 chaînes en fer vanilla. */
+    public static final Item BROKEN_CAGE = register("broken_cage",
+            Item::new, new Item.Properties().stacksTo(16));
+
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));
         Item item = factory.apply(properties.setId(key));

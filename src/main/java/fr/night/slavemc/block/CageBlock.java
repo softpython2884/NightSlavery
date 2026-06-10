@@ -1,13 +1,22 @@
 package fr.night.slavemc.block;
 
 import fr.night.slavemc.block.entity.CageBlockEntity;
+import fr.night.slavemc.capture.CarryManager;
 import fr.night.slavemc.registry.ModBlockEntities;
+import fr.night.slavemc.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -95,6 +104,73 @@ public class CageBlock extends Block implements EntityBlock {
             return Blocks.AIR.defaultBlockState(); // l'autre moitié a disparu → on s'efface
         }
         return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    // ------------------------------------------------------------------
+    // Interactions (encager / libérer / forcer à la lime)
+    // ------------------------------------------------------------------
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) {
+            return InteractionResult.SUCCESS;
+        }
+        CageBlockEntity cage = entityAt(level, pos, state);
+        if (cage == null) {
+            return InteractionResult.PASS;
+        }
+        if (stack.is(ModItems.ESCAPE_FILE)) {
+            CageLogic.breakWithFile(sl, pos, state, sp);
+            return InteractionResult.SUCCESS;
+        }
+        if (stack.is(ModItems.SLAVE_KEY)) {
+            CageLogic.releaseWithKey(sl, cage, sp, stack);
+            return InteractionResult.SUCCESS;
+        }
+        return handleUse(sl, pos, state, sp, cage);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                               BlockHitResult hit) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) {
+            return InteractionResult.SUCCESS;
+        }
+        CageBlockEntity cage = entityAt(level, pos, state);
+        if (cage == null) {
+            return InteractionResult.PASS;
+        }
+        return handleUse(sl, pos, state, sp, cage);
+    }
+
+    private InteractionResult handleUse(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player,
+                                        CageBlockEntity cage) {
+        BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        if (CarryManager.carriedOf(player) != null) {
+            CageLogic.cageCarried(level, lower, cage, player);
+            return InteractionResult.SUCCESS;
+        }
+        if (!cage.isEmpty()) {
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_occupied"), true);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS; // cage vide, rien à faire → laisse passer (placement)
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel sl && sl.getServer() != null) {
+            CageBlockEntity cage = entityAt(level, pos, state);
+            if (cage != null && !cage.isEmpty()) {
+                ServerPlayer occupant = sl.getServer().getPlayerList().getPlayer(cage.getOccupant());
+                cage.setOccupant(null);
+                if (occupant != null) {
+                    occupant.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+                }
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     // ------------------------------------------------------------------

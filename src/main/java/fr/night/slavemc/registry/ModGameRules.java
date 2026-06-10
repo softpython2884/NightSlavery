@@ -31,7 +31,7 @@ public final class ModGameRules {
             .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("self_liberation"));
 
     // --- Entiers ---
-    public static final GameRule<Integer> CAGE_CAPTURE_SECONDS = GameRuleBuilder.forInteger(45)
+    public static final GameRule<Integer> CAGE_CAPTURE_SECONDS = GameRuleBuilder.forInteger(30)
             .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("cage_capture_seconds"));
 
     public static final GameRule<Integer> KO_SELF_RECOVER_SECONDS = GameRuleBuilder.forInteger(8)

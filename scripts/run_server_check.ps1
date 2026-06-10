@@ -64,7 +64,7 @@ while (-not $p.HasExited -and (Get-Date) -lt $deadline) {
         Send-Command 'gamerule slavemc:cage_capture_seconds'
         $ruleSentAt = Get-Date
     }
-    if ($done -and -not $ruleChecked -and $line -match 'cage_capture_seconds' -and $line -match '45') {
+    if ($done -and -not $ruleChecked -and $line -match 'cage_capture_seconds' -and $line -match '30') {
         $ruleChecked = $true
         Send-Command 'stop'
         $stopSent = $true
@@ -84,7 +84,7 @@ $log | Out-File "$repo\build\server_check.log" -Encoding utf8
 
 Write-Output "===== RESUME ====="
 Write-Output ("Boot 'Done'        : " + $done)
-Write-Output ("Gamerule 45 OK     : " + $ruleChecked)
+Write-Output ("Gamerule 30 OK     : " + $ruleChecked)
 $mixinErrors = $log | Where-Object { $_ -match 'Mixin apply|MixinApplyError|InjectionError|CRITICAL' }
 $slavemcLines = $log | Where-Object { $_ -match 'SlaveMC|slavemc' } | Select-Object -First 12
 $errors = $log | Where-Object { $_ -match '/ERROR|FATAL' } | Select-Object -First 10

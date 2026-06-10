@@ -1,19 +1,144 @@
 package fr.night.slavemc.block;
 
 import fr.night.slavemc.block.entity.CageBlockEntity;
+import fr.night.slavemc.capture.CarryManager;
+import fr.night.slavemc.capture.EnslavementService;
+import fr.night.slavemc.item.component.SlaveBond;
+import fr.night.slavemc.registry.ModComponents;
+import fr.night.slavemc.registry.ModGameRules;
+import fr.night.slavemc.registry.ModItems;
+import fr.night.slavemc.state.CaptiveData;
+import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import java.util.UUID;
 
 /**
- * Logique d'une cage occupée (confinement de l'occupant + progression vers
- * l'asservissement). Branchée en Phase 2c — pour l'instant inerte.
+ * Logique d'une cage : confiner l'occupant + le faire passer esclave après N s ;
+ * l'y enfermer (depuis le portage), le libérer (clé de l'occupant), ou forcer la
+ * cage à la lime (→ cage cassée). L'occupant DOIT être menotté (prisonnier).
  */
 public final class CageLogic {
     private CageLogic() {
     }
 
+    // ------------------------------------------------------------------
+    // Tick : confinement + asservissement progressif
+    // ------------------------------------------------------------------
+
     public static void tick(Level level, BlockPos pos, BlockState state, CageBlockEntity cage) {
-        // Phase 2c : confiner l'occupant, compter 30 s, asservir.
+        if (cage.isEmpty() || !(level instanceof ServerLevel serverLevel) || serverLevel.getServer() == null) {
+            return;
+        }
+        ServerPlayer occupant = serverLevel.getServer().getPlayerList().getPlayer(cage.getOccupant());
+        if (occupant == null) {
+            return; // hors ligne : décompte en pause
+        }
+        CaptiveData data = CaptiveStateManager.get(occupant);
+        if (!data.isImprisoned()) {
+            cage.setOccupant(null); // libéré/asservi par un autre biais
+            return;
+        }
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY();
+        double cz = pos.getZ() + 0.5;
+        if (!occupant.level().dimension().equals(serverLevel.dimension())
+                || occupant.distanceToSqr(cx, cy + 0.5, cz) > 2.25) {
+            occupant.teleportTo(cx, cy, cz); // sécurité anti-glitch (les barreaux le retiennent déjà)
+        }
+        int required = serverLevel.getGameRules().get(ModGameRules.CAGE_CAPTURE_SECONDS) * 20;
+        int ticks = cage.getCaptureTicks() + 1;
+        cage.setCaptureTicks(ticks);
+        if (ticks >= required) {
+            UUID owner = data.owner().orElse(null);
+            cage.setOccupant(null);
+            if (owner != null) {
+                EnslavementService.enslave(serverLevel.getServer(), owner, occupant);
+            }
+        } else if (ticks % 20 == 0) {
+            occupant.displayClientMessage(Component.translatable("slavemc.message.caged_target",
+                    (required - ticks) / 20), true);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Interactions
+    // ------------------------------------------------------------------
+
+    /** Enferme le captif actuellement porté par le joueur. La cible doit être menottée. */
+    public static void cageCarried(ServerLevel level, BlockPos lowerPos, CageBlockEntity cage, ServerPlayer player) {
+        if (!cage.isEmpty()) {
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_occupied"), true);
+            return;
+        }
+        UUID carriedId = CarryManager.carriedOf(player);
+        if (carriedId == null) {
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_need_carry"), true);
+            return;
+        }
+        ServerPlayer carried = level.getServer().getPlayerList().getPlayer(carriedId);
+        if (carried == null) {
+            return;
+        }
+        if (!CaptiveStateManager.isCaptive(carried)) {
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_need_cuff"), true);
+            return;
+        }
+        CarryManager.drop(player);
+        cage.setOccupant(carriedId);
+        carried.teleportTo(lowerPos.getX() + 0.5, lowerPos.getY(), lowerPos.getZ() + 0.5);
+        int seconds = level.getGameRules().get(ModGameRules.CAGE_CAPTURE_SECONDS);
+        carried.displayClientMessage(Component.translatable("slavemc.message.caged_target", seconds), false);
+        player.displayClientMessage(Component.translatable("slavemc.message.caged_owner", carried.getName()), true);
+        level.playSound(null, lowerPos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.7F);
+    }
+
+    /** Ouvre la cage avec la clé de l'occupant → le libère. Mauvaise clé = verrouillé. */
+    public static boolean releaseWithKey(ServerLevel level, CageBlockEntity cage, ServerPlayer player, ItemStack key) {
+        if (cage.isEmpty()) {
+            return false;
+        }
+        UUID occupantId = cage.getOccupant();
+        SlaveBond bond = key.get(ModComponents.SLAVE_BOND);
+        if (bond == null || !bond.captive().equals(occupantId)) {
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_locked"), true);
+            return false;
+        }
+        cage.setOccupant(null);
+        ServerPlayer occupant = level.getServer().getPlayerList().getPlayer(occupantId);
+        if (occupant != null) {
+            EnslavementService.liberate(occupant, Component.translatable("slavemc.message.freed_by", player.getName()));
+            player.displayClientMessage(Component.translatable("slavemc.message.cage_released",
+                    occupant.getName()), true);
+        }
+        return true;
+    }
+
+    /** Force la cage à la lime → cage cassée + l'occupant en sort (reste prisonnier). */
+    public static void breakWithFile(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
+        BlockPos lower = state.getValue(CageBlock.HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        CageBlockEntity cage = CageBlock.entityAt(level, pos, state);
+        if (cage != null && !cage.isEmpty()) {
+            ServerPlayer occupant = level.getServer().getPlayerList().getPlayer(cage.getOccupant());
+            cage.setOccupant(null);
+            if (occupant != null) {
+                occupant.teleportTo(lower.getX() + 0.5, lower.getY() + 1.0, lower.getZ() + 0.5);
+            }
+        }
+        level.removeBlock(lower.above(), false);
+        level.removeBlock(lower, false);
+        Block.popResource(level, lower, new ItemStack(ModItems.BROKEN_CAGE));
+        level.playSound(null, lower, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 0.8F);
+        player.displayClientMessage(Component.translatable("slavemc.message.cage_filed"), true);
     }
 }

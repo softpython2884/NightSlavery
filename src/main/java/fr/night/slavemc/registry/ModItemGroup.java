@@ -32,6 +32,7 @@ public final class ModItemGroup {
                     output.accept(ModItems.IRON_CHAIN);
                     output.accept(ModItems.ESCAPE_FILE);
                     output.accept(ModItems.WANTED_POSTER);
+                    output.accept(ModItems.BROKEN_CAGE);
                     output.accept(ModBlocks.CAGE.asItem());
                     output.accept(ModBlocks.MAGNETITE.asItem());
                     output.accept(ModBlocks.SLAVE_MARKET.asItem());

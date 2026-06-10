@@ -13,6 +13,7 @@
   "item.slavemc.prisoner_chains": "Chaînes de prisonnier",
   "item.slavemc.escape_file": "Lime d'évasion",
   "item.slavemc.wanted_poster": "Avis de recherche",
+  "item.slavemc.broken_cage": "Cage cassée",
 
   "slavemc.poster.named": "Avis de recherche : %s (niv. %s)",
   "slavemc.poster.tier": "Niveau %s",
