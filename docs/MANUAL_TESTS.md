@@ -58,4 +58,13 @@ Format : `[ ]` à tester · `[x]` validé · `[!]` bug constaté (décris-le en 
 - [ ] OP : `/slave objective add <esclave> break minecraft:oak_log 10` → l'esclave casse 10 bûches → messages de progression → « Objectif accompli » → à 100 de liberté : **AFFRANCHI**.
 - [ ] `/slave info <esclave>` montre le détail des objectifs.
 
-*(Bloc B — villageois : sections à venir)*
+## Bloc B — Villageois (`/slave debug villager worker|guard|prisoner` convertit le plus proche)
+- [ ] **Garde** : convertir en `guard` ; clic droit avec armure/épée/arc → équipé ; sceptre → panneau (mode, waypoints) ; ajouter 2 waypoints → patrouille ; zombie proche en mode « mobs » → l'attaque ; arc → tire des flèches ; ne frappe jamais le proprio.
+- [ ] **Prisonnier** : convertir en `prisoner` ; il tourne en rond ; sceptre → panneau (mode patates/avis + coffre de sortie) ; poser un coffre, le définir, attendre → patates ou avis de recherche apparaissent ; l'avis monte de niveau avec le temps.
+- [ ] **Ouvrier** : convertir en `worker` ; sceptre → panneau ; se mettre sur une magnétite → « Ancre ici » ; régler le rayon ; choisir CULTIVER près d'un champ de blé mûr → récolte + replante ; COUPER près d'arbres → abat les troncs ; MINER près de minerais exposés → les casse ; définir coffre de dépôt → y range sa récolte ; énergie baisse → va manger au coffre de ravitaillement (mettre du pain dedans) ; sort de la zone → revient à l'ancre.
+
+## P15 — Marché
+- [ ] Crafter/poser le **Marché d'esclaves** ; clic droit → menu ; mettre des avis de recherche → « Revendre » → émeraudes selon niveau ; mettre une clé d'un villageois captif proche → « Vendre » → émeraudes + le villageois disparaît.
+
+## P20 — Recettes
+- [ ] Vérifier dans le livre de recettes / table de craft que tous les objets se craftent (clé, sceptre, matraque, chaînes ×3, fers, lime, cage, magnétite, marché).

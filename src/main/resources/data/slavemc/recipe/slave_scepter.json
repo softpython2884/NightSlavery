@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:emerald",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " E ",
+    " I ",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "slavemc:slave_scepter"
+  }
+}

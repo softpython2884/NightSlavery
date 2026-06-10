@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:stone",
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "SIS",
+    "IAI",
+    "SIS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "slavemc:magnetite"
+  }
+}

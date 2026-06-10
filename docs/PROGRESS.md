@@ -37,18 +37,18 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait & vérifié (`build` v
 - [x] **P13** Garde à distance (arc + arbalète, tir autonome) — 1e5e74a
 - [x] **P14** Prisonnier villageois : pacing confiné + génération patates / avis à niveaux + panneau — commit 6563695
 - [x] **P15** Économie : bloc marché + revente d'avis (→ émeraudes) + vente de captif villageois — commit beaa5e7
-- [ ] **P16** Ouvrier socle : ancre/rayon + énergie + repas (ravitaillement) + dépôt + laisse-retour
-- [ ] **P17** Ouvrier CULTIVER (récolte + replante)
-- [ ] **P18** Ouvrier COUPER (suivi de tronc + replant)
-- [ ] **P19** Ouvrier MINER + gardes-fous lave + perf scan
+- [x] **P16** Ouvrier socle : `WorkerInventory` (attachment), énergie + `EatFromSupplyGoal` + `DepositGoal` + `ReturnToAnchorGoal` + panneau ouvrier — commit 5252a70
+- [x] **P17** Ouvrier CULTIVER (récolte + replante) — commit d2f30b6
+- [x] **P18** Ouvrier COUPER (suivi de tronc) — d2f30b6
+- [x] **P19** Ouvrier MINER (preset minerais, MiningController + WorkScanner budgété) — d2f30b6
 
 ## Bloc C — Finition
-- [ ] **P20** Polish : recettes (datagen), textures finalisées, lang FR complet, HUD, dashboard, équilibrage, sons
+- [x] **P20** Polish : **recettes de craft** (11, toutes chargées sans erreur — `minecraft:chain`→`minecraft:iron_chain` en 1.21.11), lang FR complet, textures générées. HUD énergie au-dessus des villageois + datagen avancé = v2.
 
 ---
 
-## Reprise P16 (ouvrier — le plus gros morceau)
-Socle prêt : `VillagerJobData` a déjà tous les champs ouvrier (taskType, taskConfig, energy, status, deposit/supplyChests). `ContainerHelper.insert/hasSpace` existe. `VillagerMixin.slavemc$installGoals` = l'endroit où brancher les goals ouvrier (gated `data.isWorker()`). Plan : P16 = `WorkerControlScreen` (ancre/rayon/tâche/coffres) + `EatFromSupplyGoal` + `DepositGoal` + `ReturnToAnchorGoal` + énergie ; P17 FARM, P18 CHOP, P19 MINE via un `MiningController` (cassage de bloc par l'entité : path adjacent → progress par dureté → `Block.getDrops` + insertion inventaire interne). Réf `docs/design/ENTITY_ECONOMY_DESIGN.md` §2.0-2.7. Inventaire interne ouvrier : stocker dans `VillagerJobData` (liste d'ItemStacks, ajouter au codec) plutôt que via les hooks save (ValueInput/ValueOutput en 1.21.11).
+## 🎉 MOD v1 COMPLET (2026-06-10) — P0→P20, 21 jalons, ~20 commits
+Tout compile (`gradlew build`) et le serveur dédié boote sans erreur de mixin ni de datapack. **Tests en jeu (client/2 joueurs) restant à faire par l'utilisateur** : voir `MANUAL_TESTS.md`. Pistes v2 : HUD énergie/statut au-dessus des villageois, transfert de propriété joueur→joueur (`/slave give`), liste de blocs custom pour MINER, bouclier garde actif, sons custom, avis de recherche pour joueurs évadés.
 
 ## Journal (1 ligne par phase terminée)
 <!-- ex: P1 — OK, scaffold compile, runClient lance, items visibles. commit abc1234 -->

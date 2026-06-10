@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_chain",
+    "minecraft:lead"
+  ],
+  "result": {
+    "count": 1,
+    "id": "slavemc:iron_chain"
+  }
+}
