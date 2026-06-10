@@ -1,10 +1,12 @@
 package fr.night.slavemc.ko;
 
 import fr.night.slavemc.capture.CapturePipeline;
+import fr.night.slavemc.capture.VillagerCapture;
 import fr.night.slavemc.menu.KoLootMenu;
 import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.state.CaptiveStateManager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -33,16 +35,26 @@ public final class KoServerEvents {
     public static final float MATRAQUE_KO_THRESHOLD = 6.0F;
 
     public static void register() {
-        // Coup de matraque
+        // Coup de matraque (joueurs ET villageois)
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            if (level.isClientSide() || !(entity instanceof ServerPlayer target) || !(player instanceof ServerPlayer attacker)) {
+            if (level.isClientSide() || !(player instanceof ServerPlayer attacker)) {
                 return InteractionResult.PASS;
             }
             ItemStack held = attacker.getItemInHand(hand);
             if (!held.is(ModItems.MATRAQUE)) {
                 return InteractionResult.PASS;
             }
-            if (!((ServerLevel) level).getGameRules().get(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
+            ServerLevel serverLevel = (ServerLevel) level;
+            // Villageois : la matraque l'assomme (étourdi) — voie de capture villageois.
+            if (entity instanceof Villager villager) {
+                VillagerCapture.stun(serverLevel, villager, attacker);
+                held.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+                return InteractionResult.FAIL;
+            }
+            if (!(entity instanceof ServerPlayer target)) {
+                return InteractionResult.PASS;
+            }
+            if (!serverLevel.getGameRules().get(ModGameRules.ENABLE_PLAYER_SLAVERY)) {
                 return InteractionResult.PASS;
             }
             if (KoManager.isDowned(target)) {
