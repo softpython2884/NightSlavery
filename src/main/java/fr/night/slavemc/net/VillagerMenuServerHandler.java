@@ -3,8 +3,9 @@ package fr.night.slavemc.net;
 import fr.night.slavemc.entity.ai.ContainerHelper;
 import fr.night.slavemc.entity.ai.JobAccess;
 import fr.night.slavemc.entity.data.GuardMode;
+import fr.night.slavemc.entity.data.TaskConfig;
 import fr.night.slavemc.entity.data.VillagerJobData;
-import fr.night.slavemc.entity.data.WorkTaskType;
+import fr.night.slavemc.entity.data.WorkPreset;
 import fr.night.slavemc.net.payload.GuardActionC2SPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
 import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
@@ -150,7 +151,7 @@ public final class VillagerMenuServerHandler {
         ServerPlayNetworking.send(owner, new OpenWorkerMenuS2CPayload(
                 villager.getId(),
                 villager.getName().getString(),
-                (byte) data.taskType().ordinal(),
+                (byte) WorkPreset.from(data.taskType(), data.taskConfig().targetBlocks()).ordinal(),
                 data.energy(),
                 (byte) data.status().ordinal(),
                 data.depositChests().size(),
@@ -189,7 +190,13 @@ public final class VillagerMenuServerHandler {
                 int r = Math.max(4, Math.min(128, payload.value()));
                 CaptiveStateManager.update(villager, d -> d.withAnchor(d.anchor().map(a -> a.withRadius(r))));
             }
-            case CYCLE_TASK -> JobAccess.update(villager, d -> d.withTaskType(nextTask(d.taskType())));
+            case CYCLE_TASK -> {
+                VillagerJobData jd = JobAccess.getOrNone(villager);
+                WorkPreset next = WorkPreset.from(jd.taskType(), jd.taskConfig().targetBlocks()).next();
+                JobAccess.update(villager, d -> d.withTaskType(next.task).withTaskConfig(new TaskConfig(
+                        next.targets, d.taskConfig().replant(), d.taskConfig().minY(),
+                        d.taskConfig().maxY(), d.taskConfig().toolTier())));
+            }
             case ADD_DEPOSIT -> addChest(owner, villager, true);
             case ADD_SUPPLY -> addChest(owner, villager, false);
             case CLEAR_DEPOSIT -> JobAccess.update(villager, d -> d.withDepositChests(List.of()));
@@ -218,11 +225,6 @@ public final class VillagerMenuServerHandler {
             owner.displayClientMessage(Component.translatable(
                     deposit ? "slavemc.message.deposit_added" : "slavemc.message.supply_added", list.size()), true);
         }
-    }
-
-    private static WorkTaskType nextTask(WorkTaskType current) {
-        WorkTaskType[] values = WorkTaskType.values();
-        return values[(current.ordinal() + 1) % values.length];
     }
 
     /** Cherche le conteneur le plus proche autour du joueur. */

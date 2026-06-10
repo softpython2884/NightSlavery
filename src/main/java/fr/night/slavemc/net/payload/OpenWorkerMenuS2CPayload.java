@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record OpenWorkerMenuS2CPayload(
         int entityId,
         String name,
-        byte taskType,
+        byte preset,
         int energy,
         byte status,
         int depositCount,
@@ -23,7 +23,7 @@ public record OpenWorkerMenuS2CPayload(
     public static final StreamCodec<ByteBuf, OpenWorkerMenuS2CPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, OpenWorkerMenuS2CPayload::entityId,
             ByteBufCodecs.STRING_UTF8, OpenWorkerMenuS2CPayload::name,
-            ByteBufCodecs.BYTE, OpenWorkerMenuS2CPayload::taskType,
+            ByteBufCodecs.BYTE, OpenWorkerMenuS2CPayload::preset,
             ByteBufCodecs.VAR_INT, OpenWorkerMenuS2CPayload::energy,
             ByteBufCodecs.BYTE, OpenWorkerMenuS2CPayload::status,
             ByteBufCodecs.VAR_INT, OpenWorkerMenuS2CPayload::depositCount,

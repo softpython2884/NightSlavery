@@ -3,6 +3,7 @@ package fr.night.slavemc.entity.goal;
 import fr.night.slavemc.entity.ai.JobAccess;
 import fr.night.slavemc.entity.data.WorkTaskType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
@@ -22,7 +23,11 @@ public class FarmGoal extends WorkTaskGoal {
 
     @Override
     protected boolean matches(BlockState state) {
-        return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state);
+        if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) {
+            return false;
+        }
+        var targets = JobAccess.getOrNone(villager).taskConfig().targetBlocks();
+        return targets.isEmpty() || targets.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
     }
 
     @Override

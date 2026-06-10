@@ -1,6 +1,6 @@
 package fr.night.slavemc.client.screen;
 
-import fr.night.slavemc.entity.data.WorkTaskType;
+import fr.night.slavemc.entity.data.WorkPreset;
 import fr.night.slavemc.entity.data.WorkerStatus;
 import fr.night.slavemc.net.payload.OpenWorkerMenuS2CPayload;
 import fr.night.slavemc.net.payload.WorkerActionC2SPayload;
@@ -29,9 +29,9 @@ public class WorkerControlScreen extends Screen {
         int right = cx + 5;
         int y = 56;
 
-        WorkTaskType task = WorkTaskType.values()[Math.floorMod(data.taskType(), WorkTaskType.values().length)];
+        WorkPreset preset = WorkPreset.values()[Math.floorMod(data.preset(), WorkPreset.values().length)];
         addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.task")
-                        .append(" : ").append(Component.translatable("slavemc.task." + task.getSerializedName())),
+                        .append(" : ").append(Component.translatable("slavemc.preset." + preset.key)),
                 b -> send(Action.CYCLE_TASK, 0)).bounds(left, y, w, h).build());
         addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.anchor_here"),
                 b -> send(Action.SET_ANCHOR_HERE, 0)).bounds(right, y, w, h).build());
