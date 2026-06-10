@@ -29,6 +29,10 @@ public final class ModComponents {
     public static final DataComponentType<Unit> SLAVE_LOCKED = register("slave_locked",
             builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
+    /** Niveau (1..5) d'un avis de recherche → valeur de revente. */
+    public static final DataComponentType<Integer> WANTED_TIER = register("wanted_tier",
+            builder -> builder.persistent(ExtraCodecs.intRange(1, 5)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> op) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, SlaveMC.id(name),
                 op.apply(DataComponentType.builder()).build());

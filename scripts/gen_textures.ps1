@@ -227,6 +227,33 @@ $TEXTURES = [ordered]@{
             '................'
         )
     }
+    'item/wanted_poster' = @{
+        palette = @{
+            'O' = '#3A2A14'  # contour parchemin sombre
+            'p' = '#D9C39A'  # parchemin clair
+            'q' = '#C2A878'  # parchemin ombre
+            'k' = '#2A2018'  # encre
+            'f' = '#7A6A4A'  # visage esquissé
+        }
+        rows = @(
+            '................',
+            '.OOOOOOOOOOOO...',
+            '.OppppppppppO...',
+            '.OpkkkkkkkkpO...',
+            '.OpppffffpppO...',
+            '.OppffffffppO...',
+            '.OppffffffppO...',
+            '.OpppffffpppO...',
+            '.OppppppppppO...',
+            '.OpkpkpkpkkpO...',
+            '.OppppppppppO...',
+            '.OpkkkppkkkpO...',
+            '.OppppppppppO...',
+            '.OqqqqqqqqqqO...',
+            '.OOOOOOOOOOOO...',
+            '................'
+        )
+    }
     'item/escape_file' = @{
         palette = @{
             'O' = '#1A1A1F'  # contour

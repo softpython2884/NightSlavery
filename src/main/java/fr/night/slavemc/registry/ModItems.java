@@ -7,6 +7,7 @@ import fr.night.slavemc.item.PrisonerChainsItem;
 import fr.night.slavemc.item.SlaveChainsItem;
 import fr.night.slavemc.item.SlaveKeyItem;
 import fr.night.slavemc.item.SlaveScepterItem;
+import fr.night.slavemc.item.WantedPosterItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -60,6 +61,11 @@ public final class ModItems {
     /** Lime d'évasion : 20 s de limage par session, use les fers jusqu'à la liberté. */
     public static final Item ESCAPE_FILE = register("escape_file",
             EscapeFileItem::new, new Item.Properties().stacksTo(1).durability(64));
+
+    // P14 — économie / primes
+    /** Avis de recherche : généré par un prisonnier, revendable au marché. */
+    public static final Item WANTED_POSTER = register("wanted_poster",
+            WantedPosterItem::new, new Item.Properties().stacksTo(16));
 
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SlaveMC.id(name));

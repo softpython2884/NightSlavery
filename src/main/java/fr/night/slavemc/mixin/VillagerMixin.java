@@ -1,9 +1,12 @@
 package fr.night.slavemc.mixin;
 
+import fr.night.slavemc.entity.PrisonerProduction;
 import fr.night.slavemc.entity.ai.JobAccess;
+import fr.night.slavemc.entity.data.VillagerJobData;
 import fr.night.slavemc.entity.goal.GuardAttackGoal;
 import fr.night.slavemc.entity.goal.GuardPatrolGoal;
 import fr.night.slavemc.entity.goal.GuardTargetingGoal;
+import fr.night.slavemc.entity.goal.PrisonerPaceGoal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,6 +43,10 @@ public abstract class VillagerMixin {
             slavemc$installGoals(self);
             slavemc$goalsInstalled = true;
         }
+        VillagerJobData data = JobAccess.getOrNone(self);
+        if (data.isPrisoner()) {
+            PrisonerProduction.tick(self, data, level);
+        }
         ci.cancel();
     }
 
@@ -49,6 +56,7 @@ public abstract class VillagerMixin {
         // Garde (P11-12-13). Ouvrier/prisonnier en P14+.
         selectors.slavemc$goalSelector().addGoal(3, new GuardAttackGoal(self));
         selectors.slavemc$goalSelector().addGoal(5, new GuardPatrolGoal(self));
+        selectors.slavemc$goalSelector().addGoal(6, new PrisonerPaceGoal(self));
         selectors.slavemc$targetSelector().addGoal(1, new GuardTargetingGoal(self));
     }
 }

@@ -1,10 +1,13 @@
 package fr.night.slavemc.net;
 
+import fr.night.slavemc.entity.ai.ContainerHelper;
 import fr.night.slavemc.entity.ai.JobAccess;
 import fr.night.slavemc.entity.data.GuardMode;
 import fr.night.slavemc.entity.data.VillagerJobData;
 import fr.night.slavemc.net.payload.GuardActionC2SPayload;
 import fr.night.slavemc.net.payload.OpenGuardMenuS2CPayload;
+import fr.night.slavemc.net.payload.OpenPrisonerMenuS2CPayload;
+import fr.night.slavemc.net.payload.PrisonerActionC2SPayload;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -15,6 +18,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Côté serveur des panneaux de contrôle des villageois. Toujours : la cible doit
@@ -33,8 +37,8 @@ public final class VillagerMenuServerHandler {
         VillagerJobData data = JobAccess.getOrNone(villager);
         switch (data.role()) {
             case GUARD -> sendGuardPanel(owner, villager, data);
+            case PRISONER -> sendPrisonerPanel(owner, villager, data);
             case WORKER -> owner.displayClientMessage(Component.translatable("slavemc.message.worker_panel_soon"), true);
-            case PRISONER -> owner.displayClientMessage(Component.translatable("slavemc.message.prisoner_panel_soon"), true);
             default -> owner.displayClientMessage(Component.translatable("slavemc.message.not_managed_villager"), true);
         }
     }
@@ -81,5 +85,68 @@ public final class VillagerMenuServerHandler {
             }
         }
         sendGuardPanel(owner, villager, JobAccess.getOrNone(villager));
+    }
+
+    // ------------------------------------------------------------------
+    // Prisonnier
+    // ------------------------------------------------------------------
+
+    public static void sendPrisonerPanel(ServerPlayer owner, Villager villager, VillagerJobData data) {
+        ServerPlayNetworking.send(owner, new OpenPrisonerMenuS2CPayload(
+                villager.getId(),
+                villager.getName().getString(),
+                (byte) data.prisonMode().ordinal(),
+                data.posterTier(),
+                data.prisonOutputPos().isPresent()));
+    }
+
+    public static void handlePrisonerAction(PrisonerActionC2SPayload payload, ServerPlayer owner) {
+        Entity entity = owner.level().getEntity(payload.entityId());
+        if (!(entity instanceof Villager villager)) {
+            return;
+        }
+        if (!CaptiveStateManager.isOwnedBy(villager, owner) || !JobAccess.getOrNone(villager).isPrisoner()) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.not_your_slave"), true);
+            return;
+        }
+        if (owner.distanceTo(villager) > MAX_DISTANCE && payload.action() != PrisonerActionC2SPayload.Action.REFRESH) {
+            owner.displayClientMessage(Component.translatable("slavemc.message.too_far"), true);
+            return;
+        }
+        switch (payload.action()) {
+            case CYCLE_MODE -> JobAccess.update(villager, d -> d.withPrisonMode(d.prisonMode().next()));
+            case CLEAR_OUTPUT -> JobAccess.update(villager, d -> d.withPrisonOutputPos(Optional.empty()));
+            case SET_OUTPUT -> {
+                Optional<BlockPos> chest = nearestContainer(owner, 5);
+                if (chest.isEmpty()) {
+                    owner.displayClientMessage(Component.translatable("slavemc.message.no_chest_nearby"), true);
+                } else {
+                    JobAccess.update(villager, d -> d.withPrisonOutputPos(chest));
+                    owner.displayClientMessage(Component.translatable("slavemc.message.output_set",
+                            chest.get().toShortString()), true);
+                }
+            }
+            case REFRESH -> {
+            }
+        }
+        sendPrisonerPanel(owner, villager, JobAccess.getOrNone(villager));
+    }
+
+    /** Cherche le conteneur le plus proche autour du joueur. */
+    private static Optional<BlockPos> nearestContainer(ServerPlayer owner, int range) {
+        BlockPos center = owner.blockPosition();
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-range, -range, -range),
+                center.offset(range, range, range))) {
+            if (ContainerHelper.isContainer(owner.level(), pos)) {
+                double d = center.distSqr(pos);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = pos.immutable();
+                }
+            }
+        }
+        return Optional.ofNullable(best);
     }
 }

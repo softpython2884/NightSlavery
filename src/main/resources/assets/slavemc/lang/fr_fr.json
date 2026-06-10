@@ -12,6 +12,10 @@
   "item.slavemc.iron_chain": "Chaîne en fer",
   "item.slavemc.prisoner_chains": "Chaînes de prisonnier",
   "item.slavemc.escape_file": "Lime d'évasion",
+  "item.slavemc.wanted_poster": "Avis de recherche",
+  "slavemc.poster.named": "Avis de recherche : %s (niv. %s)",
+  "slavemc.poster.tier": "Niveau %s",
+  "slavemc.poster.value": "Valeur : %s émeraudes",
   "block.slavemc.cage": "Cage",
   "block.slavemc.magnetite": "Magnétite",
 
@@ -109,7 +113,19 @@
   "slavemc.pingpong": "Aller-retour",
   "slavemc.guardmode.stay_immobile": "Immobile",
   "slavemc.guardmode.retaliate": "Riposte + protège",
-  "slavemc.guardmode.attack_hostiles": "Attaque les monstres"
+  "slavemc.guardmode.attack_hostiles": "Attaque les monstres",
+
+  "slavemc.yes": "oui",
+  "slavemc.no": "non",
+  "slavemc.message.no_chest_nearby": "Aucun coffre à proximité (5 m).",
+  "slavemc.message.output_set": "Coffre de sortie défini : %s",
+  "slavemc.prisonmode.potatoes": "Patates",
+  "slavemc.prisonmode.posters": "Avis de recherche",
+  "slavemc.screen.prisoner.title": "Prisonnier : %s",
+  "slavemc.screen.prisoner.info": "Niveau d'avis : %s · Coffre de sortie : %s",
+  "slavemc.btn.prison_mode": "Production",
+  "slavemc.btn.set_output": "Définir le coffre de sortie (le plus proche)",
+  "slavemc.btn.clear_output": "Retirer le coffre de sortie"
 
   "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
   "slavemc.menu.ko_loot": "Fouille : %s",
