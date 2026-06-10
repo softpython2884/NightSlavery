@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Garde-fou d'équipement (tick serveur, toutes les 10 ticks) :
@@ -20,6 +21,24 @@ public final class EquipmentGuard {
 
     private static final int CHECK_INTERVAL_TICKS = 10;
     private static int clock = 0;
+
+    /**
+     * Le « gros boulet » (fers renforcés) FAIT COULER dans l'eau : un captif ainsi
+     * lesté ne peut plus nager — vélocité forcée vers le fond chaque tick (et
+     * brassée horizontale fortement amortie). À utiliser avec prudence : il peut
+     * se noyer. Tick CHAQUE tick (fluide), contrairement au reste du garde-fou.
+     */
+    public static void waterSinkTick(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            CaptiveData data = CaptiveStateManager.get(player);
+            if (!data.isCaptive() || !data.flags().heavyBoulet() || !player.isInWater()) {
+                continue;
+            }
+            Vec3 motion = player.getDeltaMovement();
+            player.setDeltaMovement(motion.x * 0.4D, Math.min(motion.y, -0.35D), motion.z * 0.4D);
+            player.hurtMarked = true; // force la vélocité au client : impossible de remonter à la nage
+        }
+    }
 
     public static void tick(MinecraftServer server) {
         if (++clock < CHECK_INTERVAL_TICKS) {
