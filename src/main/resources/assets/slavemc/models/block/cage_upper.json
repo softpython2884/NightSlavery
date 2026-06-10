@@ -1,8 +1,3 @@
 {
-  "parent": "minecraft:block/cube_column",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "end": "slavemc:block/cage_top",
-    "side": "slavemc:block/cage"
-  }
+  "parent": "slavemc:block/cage_lower"
 }
