@@ -4,12 +4,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 import fr.night.slavemc.client.hud.KoOverlay;
 import fr.night.slavemc.client.screen.SlaveMarketScreen;
 import fr.night.slavemc.net.payload.CarryC2SPayload;
+import fr.night.slavemc.registry.ModBlocks;
 import fr.night.slavemc.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +30,9 @@ public class SlaveMCClient implements ClientModInitializer {
         KoOverlay.register();
         KoClientInput.register();
         MenuScreens.register(ModMenus.SLAVE_MARKET, SlaveMarketScreen::new);
+        // Cage : rendu cutout (barreaux ajourés) — le render_type dans le modèle ne
+        // marche pas en 1.21.11, on passe par l'API Fabric.
+        BlockRenderLayerMap.putBlock(ModBlocks.CAGE, ChunkSectionLayer.CUTOUT);
 
         // Ctrl + clic droit sur un joueur → portage (bascule). Revalidé serveur.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {

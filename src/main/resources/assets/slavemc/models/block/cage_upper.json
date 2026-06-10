@@ -1,3 +1,4 @@
 {
-  "parent": "slavemc:block/cage_lower"
+  "parent": "minecraft:block/cube_column",
+  "textures": { "end": "slavemc:block/cage_top", "side": "slavemc:block/cage" }
 }

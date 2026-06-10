@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "slavemc:block/cage"
+    "model": "slavemc:block/cage_lower"
   }
 }
