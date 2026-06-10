@@ -1,8 +1,19 @@
 package fr.night.slavemc.economy;
 
+import fr.night.slavemc.entity.data.JobRole;
+
 /** Valeurs économiques (marché, primes). */
 public final class EconomyTuning {
     private EconomyTuning() {
+    }
+
+    /** Prix de revente d'un captif villageois selon son rôle. */
+    public static int captiveSalePrice(JobRole role) {
+        return switch (role) {
+            case GUARD -> 16;
+            case WORKER -> 12;
+            default -> 8;
+        };
     }
 
     /** Émeraudes par avis de recherche selon le niveau (1..5). */

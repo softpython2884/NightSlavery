@@ -1,7 +1,10 @@
 package fr.night.slavemc.client;
 
 import fr.night.slavemc.client.hud.KoOverlay;
+import fr.night.slavemc.client.screen.SlaveMarketScreen;
+import fr.night.slavemc.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.gui.screens.MenuScreens;
 
 /**
  * Point d'entrée client.
@@ -14,5 +17,6 @@ public class SlaveMCClient implements ClientModInitializer {
         ClientNetworking.init();
         KoOverlay.register();
         KoClientInput.register();
+        MenuScreens.register(ModMenus.SLAVE_MARKET, SlaveMarketScreen::new);
     }
 }

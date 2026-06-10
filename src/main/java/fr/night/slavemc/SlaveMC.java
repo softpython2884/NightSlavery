@@ -50,6 +50,9 @@ public class SlaveMC implements ModInitializer {
         ModItems.init();
         ModItemGroup.init();
 
+        // P15 — menus à conteneur
+        fr.night.slavemc.registry.ModMenus.init();
+
         // P3 — réseau
         ModPayloads.init();
 

@@ -18,6 +18,7 @@
   "slavemc.poster.value": "Valeur : %s émeraudes",
   "block.slavemc.cage": "Cage",
   "block.slavemc.magnetite": "Magnétite",
+  "block.slavemc.slave_market": "Marché d'esclaves",
 
   "slavemc.key.named": "Clé de l'esclave : %s",
 
@@ -125,7 +126,17 @@
   "slavemc.screen.prisoner.info": "Niveau d'avis : %s · Coffre de sortie : %s",
   "slavemc.btn.prison_mode": "Production",
   "slavemc.btn.set_output": "Définir le coffre de sortie (le plus proche)",
-  "slavemc.btn.clear_output": "Retirer le coffre de sortie"
+  "slavemc.btn.clear_output": "Retirer le coffre de sortie",
+
+  "slavemc.menu.slave_market": "Marché d'esclaves",
+  "slavemc.btn.redeem": "Revendre",
+  "slavemc.btn.sell": "Vendre",
+  "slavemc.message.no_posters": "Placez des avis de recherche dans le slot de gauche.",
+  "slavemc.message.redeemed": "Avis revendus pour %s émeraudes.",
+  "slavemc.message.no_bond": "Placez une clé d'esclave liée dans le slot de droite.",
+  "slavemc.message.cant_sell_player": "On ne vend pas les joueurs ici — seulement les villageois.",
+  "slavemc.message.captive_not_near": "Le captif doit être à proximité (24 m) pour être vendu.",
+  "slavemc.message.captive_sold": "Captif vendu pour %s émeraudes."
 
   "slavemc.message.cannot_act": "Vous ne pouvez rien faire dans votre état…",
   "slavemc.menu.ko_loot": "Fouille : %s",

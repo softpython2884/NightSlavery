@@ -34,6 +34,7 @@ public final class ModItemGroup {
                     output.accept(ModItems.WANTED_POSTER);
                     output.accept(ModBlocks.CAGE.asItem());
                     output.accept(ModBlocks.MAGNETITE.asItem());
+                    output.accept(ModBlocks.SLAVE_MARKET.asItem());
                 })
                 .build();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, KEY, tab);

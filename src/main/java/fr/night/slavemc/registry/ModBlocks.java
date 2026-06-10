@@ -2,6 +2,7 @@ package fr.night.slavemc.registry;
 
 import fr.night.slavemc.SlaveMC;
 import fr.night.slavemc.block.CageBlock;
+import fr.night.slavemc.block.SlaveMarketBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +37,12 @@ public final class ModBlocks {
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE));
+
+    /** Marché d'esclaves : revente d'avis de recherche, vente de captifs. */
+    public static final Block SLAVE_MARKET = register("slave_market", SlaveMarketBlock::new,
+            BlockBehaviour.Properties.of()
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.WOOD));
 
     private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory,
                                   BlockBehaviour.Properties properties) {

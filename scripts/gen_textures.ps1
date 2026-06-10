@@ -308,6 +308,34 @@ $TEXTURES = [ordered]@{
             'bmbmbgbmbmbgbmbb'
         )
     }
+    'block/slave_market' = @{
+        palette = @{
+            'O' = '#2A1C0E'  # contour
+            'w' = '#9C6B3A'  # bois clair
+            'd' = '#6B4524'  # bois sombre
+            'c' = '#7C5230'  # planche
+            'e' = '#2ECC71'  # emeraude
+            'k' = '#1E8E4E'  # emeraude sombre
+        }
+        rows = @(
+            'OOOOOOOOOOOOOOOO',
+            'OwwdwwdwwdwwdwwO',
+            'OcccccccccccccwO',
+            'OccekccccekcccdO',
+            'OccekccccekcccwO',
+            'OcccccccccccccdO',
+            'OwwdwwdwwdwwdwwO',
+            'OcccccccccccccwO',
+            'OccekccccekcccdO',
+            'OccekccccekcccwO',
+            'OcccccccccccccdO',
+            'OwwdwwdwwdwwdwwO',
+            'OcccccccccccccwO',
+            'OcccccccccccccdO',
+            'OwwdwwdwwdwwdwwO',
+            'OOOOOOOOOOOOOOOO'
+        )
+    }
     'block/cage' = @{
         palette = $PAL_CAGE
         rows = @(
