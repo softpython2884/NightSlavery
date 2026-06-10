@@ -8,6 +8,13 @@ $ErrorActionPreference = 'Continue'
 $repo = Split-Path $PSScriptRoot -Parent
 Set-Location $repo
 
+# Garde-fou anti-regression : valider tous les JSON avant de booter
+& powershell -ExecutionPolicy Bypass -File "$PSScriptRoot\validate_json.ps1"
+if ($LASTEXITCODE -ne 0) {
+    Write-Output "===== ABANDON : JSON invalide (voir ci-dessus) ====="
+    exit 1
+}
+
 # EULA du serveur dev (dossier run/)
 New-Item -ItemType Directory -Force "$repo\run" | Out-Null
 Set-Content "$repo\run\eula.txt" "eula=true" -Encoding ascii

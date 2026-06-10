@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "slavemc",
   "version": "${version}",
-  "name": "SlaveMC",
+  "name": "NightSlave",
   "description": "Esclaves, prisonniers et gardes — survie privée façon Kenshi. Capturez des joueurs et des villageois, faites-les travailler, gardez-les sous clé… ou laissez-les s'évader.",
   "authors": [
     "Night"
