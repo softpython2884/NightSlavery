@@ -59,6 +59,8 @@ public abstract class VillagerMixin {
         // Ouvrier (P16) : manger/déposer = haute priorité ; retour à l'ancre = basse.
         selectors.slavemc$goalSelector().addGoal(1, new EatFromSupplyGoal(self));
         selectors.slavemc$goalSelector().addGoal(2, new DepositGoal(self));
+        // Ordres du sceptre (au pied / reste ici) : priment sur le travail.
+        selectors.slavemc$goalSelector().addGoal(3, new fr.night.slavemc.entity.goal.SlaveOrderGoal(self));
         selectors.slavemc$goalSelector().addGoal(4, new FarmGoal(self));
         selectors.slavemc$goalSelector().addGoal(4, new ChopTreeGoal(self));
         selectors.slavemc$goalSelector().addGoal(4, new MineGoal(self));

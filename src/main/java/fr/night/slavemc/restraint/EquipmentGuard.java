@@ -65,6 +65,15 @@ public final class EquipmentGuard {
             if (!data.isEnslaved()) {
                 continue;
             }
+            // Anti-grief : auto-libération d'un JOUEUR après la durée max (gamerule, 0 = illimité).
+            int maxMinutes = server.overworld().getGameRules()
+                    .get(fr.night.slavemc.registry.ModGameRules.MAX_SLAVERY_MINUTES);
+            if (maxMinutes > 0
+                    && server.overworld().getGameTime() - data.enslavedAtGameTime() > maxMinutes * 1200L) {
+                fr.night.slavemc.capture.EnslavementService.liberate(player,
+                        net.minecraft.network.chat.Component.translatable("slavemc.message.slavery_expired"));
+                continue;
+            }
             // Re-pose des pièces manquantes
             if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.HEAD))) {
                 player.setItemSlot(EquipmentSlot.HEAD, ForcedEquipment.lockedCollar(player));

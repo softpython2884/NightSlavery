@@ -52,6 +52,10 @@ public final class ModGameRules {
     public static final GameRule<Integer> ESCAPE_NIGHT_MULTIPLIER = GameRuleBuilder.forInteger(2)
             .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("escape_night_multiplier"));
 
+    /** Anti-grief : durée max d'esclavage d'un JOUEUR (minutes) avant auto-libération. 0 = illimité. */
+    public static final GameRule<Integer> MAX_SLAVERY_MINUTES = GameRuleBuilder.forInteger(0)
+            .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("max_slavery_minutes"));
+
     public static void init() {
         // Chargement de classe = enregistrement (buildAndRegister).
     }

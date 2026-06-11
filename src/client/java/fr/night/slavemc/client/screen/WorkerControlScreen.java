@@ -51,6 +51,17 @@ public class WorkerControlScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.clear_supply"),
                 b -> send(Action.CLEAR_SUPPLY, 0)).bounds(left, y, w, h).build());
 
+        // Ordres : Libre / Au pied / Reste ici
+        y += 24;
+        int total = w * 2 + 10;
+        int bw = (total - 8) / 3;
+        addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_free"),
+                b -> send(Action.ORDER_FREE, 0)).bounds(left, y, bw, h).build());
+        addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_heel"),
+                b -> send(Action.ORDER_HEEL, 0)).bounds(left + bw + 4, y, bw, h).build());
+        addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_stay"),
+                b -> send(Action.ORDER_STAY, 0)).bounds(left + 2 * (bw + 4), y, bw, h).build());
+
         addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.close"),
                 b -> this.onClose()).bounds(cx - 75, this.height - 32, 150, h).build());
     }

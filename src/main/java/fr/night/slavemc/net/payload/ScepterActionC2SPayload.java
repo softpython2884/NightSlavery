@@ -29,9 +29,6 @@ public record ScepterActionC2SPayload(UUID target, byte actionOrdinal, int value
         FREE,
         IMPRISON,
         MAKE_SLAVE,
-        ORDER_FREE,
-        ORDER_HEEL,
-        ORDER_STAY,
         REFRESH
     }
 

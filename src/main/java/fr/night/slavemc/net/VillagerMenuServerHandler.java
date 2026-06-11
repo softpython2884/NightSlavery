@@ -201,6 +201,21 @@ public final class VillagerMenuServerHandler {
             case ADD_SUPPLY -> addChest(owner, villager, false);
             case CLEAR_DEPOSIT -> JobAccess.update(villager, d -> d.withDepositChests(List.of()));
             case CLEAR_SUPPLY -> JobAccess.update(villager, d -> d.withSupplyChests(List.of()));
+            case ORDER_FREE -> {
+                villager.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.FREE);
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_free", villager.getName()), true);
+            }
+            case ORDER_HEEL -> {
+                villager.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.heel());
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_heel", villager.getName()), true);
+            }
+            case ORDER_STAY -> {
+                villager.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.stay(villager.blockPosition()));
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_stay", villager.getName()), true);
+            }
             case REFRESH -> {
             }
         }

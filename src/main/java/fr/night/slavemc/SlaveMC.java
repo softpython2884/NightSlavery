@@ -68,8 +68,6 @@ public class SlaveMC implements ModInitializer {
         // P4 — capture + garde-fou d'équipement
         CapturePipeline.register();
         ServerTickEvents.END_SERVER_TICK.register(EquipmentGuard::tick);
-        // rev1.1 — discipline graduée si un esclave désobéit à son ordre (au pied / reste ici)
-        ServerTickEvents.END_SERVER_TICK.register(fr.night.slavemc.restraint.OrderEnforcer::tick);
         // rev1.1 — le gros boulet (fers renforcés) fait couler le captif dans l'eau
         ServerTickEvents.END_SERVER_TICK.register(EquipmentGuard::waterSinkTick);
         // rev1.1 — portage d'un joueur K.O. (Ctrl+clic droit)

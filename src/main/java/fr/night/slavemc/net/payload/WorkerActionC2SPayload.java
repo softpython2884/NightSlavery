@@ -17,6 +17,9 @@ public record WorkerActionC2SPayload(int entityId, byte actionOrdinal, int value
         ADD_SUPPLY,
         CLEAR_DEPOSIT,
         CLEAR_SUPPLY,
+        ORDER_FREE,
+        ORDER_HEEL,
+        ORDER_STAY,
         REFRESH
     }
 
