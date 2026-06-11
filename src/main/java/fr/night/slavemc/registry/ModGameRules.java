@@ -56,6 +56,10 @@ public final class ModGameRules {
     public static final GameRule<Integer> MAX_SLAVERY_MINUTES = GameRuleBuilder.forInteger(0)
             .category(GameRuleCategory.PLAYER).buildAndRegister(SlaveMC.id("max_slavery_minutes"));
 
+    /** Prix d'achat d'un esclave villageois au marché (émeraudes). */
+    public static final GameRule<Integer> SLAVE_PRICE = GameRuleBuilder.forInteger(30)
+            .category(GameRuleCategory.MISC).buildAndRegister(SlaveMC.id("slave_price"));
+
     public static void init() {
         // Chargement de classe = enregistrement (buildAndRegister).
     }

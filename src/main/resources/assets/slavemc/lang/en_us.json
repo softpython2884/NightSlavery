@@ -126,6 +126,8 @@
   "slavemc.message.order_heel": "%s doit rester à vos côtés (au pied).",
   "slavemc.message.order_stay": "%s doit rester sur place.",
   "slavemc.message.slavery_expired": "Vos chaînes tombent enfin : votre temps de servitude est écoulé.",
+  "slavemc.message.slave_need_emeralds": "Il faut %s émeraudes en main pour acheter un esclave.",
+  "slavemc.message.slave_bought": "Esclave acheté pour %s émeraudes ! Il apparaît sur le marché.",
   "slavemc.btn.close": "Fermer",
 
   "slavemc.screen.dashboard.title": "Vos captifs",

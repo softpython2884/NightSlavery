@@ -1,16 +1,24 @@
 package fr.night.slavemc.economy;
 
 import fr.night.slavemc.entity.ai.JobAccess;
+import fr.night.slavemc.entity.data.JobRole;
 import fr.night.slavemc.item.WantedPosterItem;
 import fr.night.slavemc.item.component.SlaveBond;
 import fr.night.slavemc.registry.ModComponents;
+import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.state.CaptiveStateManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,6 +76,52 @@ public final class MarketService {
         player.displayClientMessage(Component.translatable("slavemc.message.captive_sold", price), false);
         player.level().playSound(null, player.blockPosition(),
                 SoundEvents.VILLAGER_TRADE, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /** Achat d'un esclave villageois contre des émeraudes (clic droit émeraudes sur le marché). */
+    public static void buySlave(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        int price = level.getGameRules().get(ModGameRules.SLAVE_PRICE);
+        if (countEmeralds(player) < price) {
+            player.displayClientMessage(Component.translatable("slavemc.message.slave_need_emeralds", price), true);
+            return;
+        }
+        Villager villager = EntityType.VILLAGER.spawn(level, pos.above(), EntitySpawnReason.MOB_SUMMONED);
+        if (villager == null) {
+            return; // pas de place : pas de débit
+        }
+        consumeEmeralds(player, price);
+        CaptiveStateManager.enslave(villager, player.getUUID());
+        JobAccess.update(villager, d -> d.withRole(JobRole.WORKER));
+        villager.setCustomName(Component.translatable("slavemc.label.villager_slave").withStyle(ChatFormatting.GOLD));
+        villager.setCustomNameVisible(true);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, villager.getX(), villager.getEyeY() + 0.3,
+                villager.getZ(), 16, 0.4, 0.5, 0.4, 0.0);
+        level.playSound(null, pos, SoundEvents.VILLAGER_CELEBRATE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        player.displayClientMessage(Component.translatable("slavemc.message.slave_bought", price), false);
+    }
+
+    private static int countEmeralds(ServerPlayer player) {
+        int total = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(Items.EMERALD)) {
+                total += inv.getItem(i).getCount();
+            }
+        }
+        return total;
+    }
+
+    private static void consumeEmeralds(ServerPlayer player, int amount) {
+        int remaining = amount;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(Items.EMERALD)) {
+                int take = Math.min(remaining, s.getCount());
+                s.shrink(take);
+                remaining -= take;
+            }
+        }
     }
 
     private static void giveEmeralds(ServerPlayer player, int amount) {
