@@ -116,6 +116,21 @@ public final class ScepterServerHandler {
                 target.displayClientMessage(Component.translatable("slavemc.message.enslave_target",
                         owner.getName()), false);
             }
+            case ORDER_FREE -> {
+                target.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.FREE);
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_free", target.getName()), true);
+            }
+            case ORDER_HEEL -> {
+                target.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.heel());
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_heel", target.getName()), true);
+            }
+            case ORDER_STAY -> {
+                target.setAttached(fr.night.slavemc.registry.ModAttachments.SLAVE_ORDER,
+                        fr.night.slavemc.state.SlaveOrder.stay(target.blockPosition()));
+                owner.displayClientMessage(Component.translatable("slavemc.message.order_stay", target.getName()), true);
+            }
             case REFRESH -> {
                 // rien : on retombe sur la re-synchro ci-dessous
             }

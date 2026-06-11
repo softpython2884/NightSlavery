@@ -4,6 +4,7 @@ import fr.night.slavemc.SlaveMC;
 import fr.night.slavemc.entity.data.VillagerJobData;
 import fr.night.slavemc.entity.data.WorkerInventory;
 import fr.night.slavemc.state.CaptiveData;
+import fr.night.slavemc.state.SlaveOrder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
@@ -37,6 +38,15 @@ public final class ModAttachments {
     public static final AttachmentType<WorkerInventory> WORKER_INV = AttachmentRegistry.create(
             SlaveMC.id("worker_inventory"),
             builder -> builder.initializer(() -> WorkerInventory.EMPTY).persistent(WorkerInventory.CODEC)
+    );
+
+    /** Ordre courant donné à un esclave (libre / au pied / reste ici) — discipline si non respecté. */
+    public static final AttachmentType<SlaveOrder> SLAVE_ORDER = AttachmentRegistry.create(
+            SlaveMC.id("slave_order"),
+            builder -> builder
+                    .initializer(() -> SlaveOrder.FREE)
+                    .persistent(SlaveOrder.CODEC)
+                    .copyOnDeath()
     );
 
     /** Gamemode d'un joueur AVANT son emprisonnement (restauré à la libération/asservissement). */

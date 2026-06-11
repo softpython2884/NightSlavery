@@ -84,6 +84,19 @@ public class ScepterManageScreen extends Screen {
                     this.onClose();
                 }).bounds(right, y, w, h).build());
 
+        // --- Ordres (esclave uniquement) : Libre / Au pied / Reste ici ---
+        if (snapshot.state() == CaptiveState.ENSLAVED) {
+            int oy = y0 + 6 * gap;
+            int total = w * 2 + 10;
+            int bw = (total - 8) / 3;
+            addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_free"),
+                    b -> send(Action.ORDER_FREE, 0)).bounds(left, oy, bw, h).build());
+            addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_heel"),
+                    b -> send(Action.ORDER_HEEL, 0)).bounds(left + bw + 4, oy, bw, h).build());
+            addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.order_stay"),
+                    b -> send(Action.ORDER_STAY, 0)).bounds(left + 2 * (bw + 4), oy, bw, h).build());
+        }
+
         // --- Fermer ---
         addRenderableWidget(Button.builder(Component.translatable("slavemc.btn.close"),
                 b -> this.onClose()).bounds(cx - 75, this.height - 32, 150, h).build());
