@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "I": "minecraft:iron_ingot",
-    "S": "minecraft:stick"
+    "S": "minecraft:stick",
+    "L": "minecraft:leather"
   },
   "pattern": [
     " I ",
     " S ",
-    " S "
+    " L "
   ],
   "result": {
     "count": 1,
