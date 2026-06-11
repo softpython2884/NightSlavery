@@ -4,6 +4,7 @@
   "package": "fr.night.slavemc.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BoundArmsMixin",
     "PauseScreenMixin"
   ],
   "injectors": {
