@@ -67,5 +67,7 @@ public abstract class VillagerMixin {
         // Prisonnier + retour à l'ancre. (Les GARDES sont délégués au mod GuardVillagers.)
         selectors.slavemc$goalSelector().addGoal(6, new PrisonerPaceGoal(self));
         selectors.slavemc$goalSelector().addGoal(7, new ReturnToAnchorGoal(self));
+        // Rébellion : un ouvrier affamé trop longtemps brise ses chaînes et fuit.
+        selectors.slavemc$goalSelector().addGoal(8, new fr.night.slavemc.entity.goal.RebellionGoal(self));
     }
 }

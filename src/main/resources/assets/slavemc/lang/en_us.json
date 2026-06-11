@@ -128,6 +128,8 @@
   "slavemc.message.slavery_expired": "Vos chaînes tombent enfin : votre temps de servitude est écoulé.",
   "slavemc.message.slave_need_emeralds": "Il faut %s émeraudes en main pour acheter un esclave.",
   "slavemc.message.slave_bought": "Esclave acheté pour %s émeraudes ! Il apparaît sur le marché.",
+  "slavemc.message.slave_starving": "%s est affamé et gronde — nourrissez-le (coffre de ravitaillement) ou il se rebellera !",
+  "slavemc.message.slave_rebelled": "%s a brisé ses chaînes et s'est enfui ! Rattrapez-le avant qu'il ne disparaisse.",
   "slavemc.btn.close": "Fermer",
 
   "slavemc.screen.dashboard.title": "Vos captifs",

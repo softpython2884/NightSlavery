@@ -122,8 +122,10 @@ public class EscapeFileItem extends Item {
                 SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.7F, 1.2F);
 
         if (updated.escapeProgress() >= 100) {
-            // Les fers cèdent !
+            // Les fers cèdent ! Mais briser ses chaînes épuise : Faim + Faiblesse.
             EnslavementService.liberate(player, Component.translatable("slavemc.message.escape_success"));
+            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 1200, 1, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 1200, 0, false, true));
             ownerId.map(id -> serverLevel.getServer().getPlayerList().getPlayer(id))
                     .ifPresent(owner -> owner.displayClientMessage(
                             Component.translatable("slavemc.message.escaped_owner", player.getName()), false));
