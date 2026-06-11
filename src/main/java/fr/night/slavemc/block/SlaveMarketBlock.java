@@ -31,7 +31,9 @@ public class SlaveMarketBlock extends Block {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (!stack.is(Items.EMERALD)) {
-            return InteractionResult.PASS; // pas d'émeraudes → menu de revente (useWithoutItem)
+            // PAS d'émeraudes → on laisse retomber sur useWithoutItem (menu de revente).
+            // ATTENTION : en 1.21.11 il FAUT TRY_WITH_EMPTY_HAND (PASS n'ouvre pas le menu).
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             MarketService.buySlave(serverPlayer, (ServerLevel) level, pos);
