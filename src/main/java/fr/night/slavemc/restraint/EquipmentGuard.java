@@ -66,6 +66,9 @@ public final class EquipmentGuard {
                 continue;
             }
             // Re-pose des pièces manquantes
+            if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.HEAD))) {
+                player.setItemSlot(EquipmentSlot.HEAD, ForcedEquipment.lockedCollar(player));
+            }
             if (!ForcedEquipment.isLocked(player.getItemBySlot(EquipmentSlot.CHEST))) {
                 player.setItemSlot(EquipmentSlot.CHEST, ForcedEquipment.lockedChestplate(player));
             }

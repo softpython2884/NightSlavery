@@ -76,6 +76,16 @@ public final class ModItems {
                     .component(DataComponents.EQUIPPABLE,
                             Equippable.builder(EquipmentSlot.CHEST).setAsset(PRISON_BODY_ASSET).build()));
 
+    /** Asset du collier d'esclave (rendu sur la tête/le cou). */
+    public static final ResourceKey<EquipmentAsset> SLAVE_COLLAR_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, SlaveMC.id("slave_coup"));
+
+    /** Collier d'esclave (casque) — forcé sur la tête de l'esclave, rendu via slavecoup.png. */
+    public static final Item SLAVE_COLLAR = register("slave_collar",
+            Item::new, new Item.Properties().stacksTo(1)
+                    .component(DataComponents.EQUIPPABLE,
+                            Equippable.builder(EquipmentSlot.HEAD).setAsset(SLAVE_COLLAR_ASSET).build()));
+
     // P8 — détention
     /** Chaînes de prisonnier : sur un joueur K.O., l'emprisonnent (sans asservir). */
     public static final Item PRISONER_CHAINS = register("prisoner_chains",

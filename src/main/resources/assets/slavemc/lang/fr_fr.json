@@ -17,6 +17,7 @@
   "item.slavemc.manacles": "Bracelet d'enchaînement",
   "item.slavemc.slave_vest": "Plastron d'esclave",
   "item.slavemc.prisoner_vest": "Plastron de prisonnier",
+  "item.slavemc.slave_collar": "Collier d'esclave",
 
   "slavemc.poster.named": "Avis de recherche : %s (niv. %s)",
   "slavemc.poster.tier": "Niveau %s",

@@ -22,3 +22,6 @@ remappedSrc/
 # OS
 Thumbs.db
 .DS_Store
+
+# Pack de ressources vanilla de référence (local, ne pas committer)
+RPTemplate/

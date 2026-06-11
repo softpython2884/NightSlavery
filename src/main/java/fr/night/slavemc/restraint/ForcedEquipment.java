@@ -46,6 +46,11 @@ public final class ForcedEquipment {
         return lock(new ItemStack(ModItems.SLAVE_VEST), context); // plastron esclave (cuivre + chaînes)
     }
 
+    /** Collier d'esclave (casque) rendu via slavecoup.png. */
+    public static ItemStack lockedCollar(ServerPlayer context) {
+        return lock(new ItemStack(ModItems.SLAVE_COLLAR), context);
+    }
+
     public static ItemStack lockedLeggings(ServerPlayer context) {
         return lock(new ItemStack(Items.COPPER_LEGGINGS), context);
     }
@@ -142,6 +147,7 @@ public final class ForcedEquipment {
     public static void apply(ServerPlayer captive) {
         returnAndClearArmor(captive);
         setHandsManacled(captive, false); // l'esclave travaille : mains libres (le boulet suffit)
+        captive.setItemSlot(EquipmentSlot.HEAD, lockedCollar(captive)); // collier d'esclave
         captive.setItemSlot(EquipmentSlot.CHEST, lockedChestplate(captive));
         captive.setItemSlot(EquipmentSlot.LEGS, lockedLeggings(captive));
         captive.setItemSlot(EquipmentSlot.FEET, lockedShackles(captive));
@@ -150,7 +156,7 @@ public final class ForcedEquipment {
     /** Retire toutes les pièces verrouillées (libération / évasion). */
     public static void strip(ServerPlayer player) {
         for (EquipmentSlot slot : new EquipmentSlot[]{
-                EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
                 EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
             if (isLocked(player.getItemBySlot(slot))) {
                 player.setItemSlot(slot, ItemStack.EMPTY);
