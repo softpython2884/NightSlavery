@@ -38,6 +38,7 @@ public final class ForcedEquipment {
                 .getOrThrow(Enchantments.BINDING_CURSE);
         stack.enchant(bindingCurse, 1);
         stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false); // pas de scintillement visible
         stack.set(ModComponents.SLAVE_LOCKED, Unit.INSTANCE);
         return stack;
     }

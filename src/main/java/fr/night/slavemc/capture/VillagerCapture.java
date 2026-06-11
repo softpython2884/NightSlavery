@@ -5,6 +5,8 @@ import fr.night.slavemc.entity.data.JobRole;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,18 +56,44 @@ public final class VillagerCapture {
         });
     }
 
-    /** Matraque sur un villageois (appelé depuis KoServerEvents) → étourdi. */
+    /** Matraque sur un villageois (appelé depuis KoServerEvents) → étourdi (effets + particules). */
     public static void stun(ServerLevel level, Villager villager, ServerPlayer by) {
-        if (JobAccess.getOrNone(villager).role() != JobRole.NONE || CaptiveStateManager.isCaptive(villager)) {
-            return; // déjà géré
+        if (JobAccess.getOrNone(villager).role() != JobRole.NONE) {
+            by.displayClientMessage(Component.translatable("slavemc.message.villager_busy"), true);
+            return;
+        }
+        if (CaptiveStateManager.isCaptive(villager)) {
+            by.displayClientMessage(Component.translatable("slavemc.message.already_captive"), true);
+            return;
         }
         STUNNED.put(villager.getUUID(), level.getGameTime() + STUN_TICKS);
         villager.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STUN_TICKS, 5, true, false));
         villager.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STUN_TICKS, 2, true, false));
+        villager.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, STUN_TICKS, 2, true, false));
         villager.getNavigation().stop();
+        villager.hurtMarked = true;
+
+        double hx = villager.getX();
+        double hy = villager.getEyeY() + 0.45;
+        double hz = villager.getZ();
+        level.sendParticles(ParticleTypes.CRIT, hx, hy, hz, 22, 0.32, 0.25, 0.32, 0.25);
+        level.sendParticles(ParticleTypes.ANGRY_VILLAGER, hx, hy, hz, 7, 0.30, 0.20, 0.30, 0.0);
+        level.sendParticles(ParticleTypes.SMOKE, hx, hy, hz, 6, 0.20, 0.10, 0.20, 0.01);
         level.playSound(null, villager.blockPosition(),
-                SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+                SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 0.55F);
+        level.playSound(null, villager.blockPosition(),
+                SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.0F, 0.7F);
         by.displayClientMessage(Component.translatable("slavemc.message.villager_stunned"), true);
+    }
+
+    /** Marque visuelle d'un villageois capturé : nom flottant + gerbe de particules. */
+    private static void markCaptured(Villager villager, String labelKey, ChatFormatting color) {
+        villager.setCustomName(Component.translatable(labelKey).withStyle(color));
+        villager.setCustomNameVisible(true);
+        if (villager.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.CRIT, villager.getX(), villager.getEyeY(), villager.getZ(),
+                    14, 0.3, 0.35, 0.3, 0.12);
+        }
     }
 
     private static boolean isStunned(Villager villager) {
@@ -93,6 +121,7 @@ public final class VillagerCapture {
         CaptiveStateManager.imprison(villager, owner.getUUID());
         JobAccess.update(villager, d -> d.withRole(JobRole.PRISONER));
         villager.getNavigation().stop();
+        markCaptured(villager, "slavemc.label.villager_prisoner", ChatFormatting.RED);
         villager.level().playSound(null, villager.blockPosition(),
                 SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
         owner.displayClientMessage(Component.translatable("slavemc.message.villager_imprisoned"), true);
@@ -108,6 +137,7 @@ public final class VillagerCapture {
         CaptiveStateManager.enslave(villager, owner.getUUID());
         JobAccess.update(villager, d -> d.withRole(JobRole.WORKER));
         boulet.shrink(1);
+        markCaptured(villager, "slavemc.label.villager_slave", ChatFormatting.GOLD);
         villager.level().playSound(null, villager.blockPosition(),
                 SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 1.0F);
         owner.displayClientMessage(Component.translatable("slavemc.message.villager_enslaved"), true);
