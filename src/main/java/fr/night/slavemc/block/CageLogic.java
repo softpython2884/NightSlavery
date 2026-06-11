@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,6 +66,28 @@ public final class CageLogic {
 
     private static void syncCaged(ServerPlayer player, boolean caged) {
         ServerPlayNetworking.send(player, new CagedSyncS2CPayload(caged));
+    }
+
+    /**
+     * Trouve une case sûre OÙ DÉPOSER l'occupant à côté de la cage : cellule (pieds+tête)
+     * traversable, sol dessous SOLIDE (ni air, ni eau, ni lave). Repli : au-dessus de la cage.
+     */
+    private static net.minecraft.world.phys.Vec3 safeExit(ServerLevel level, BlockPos lower) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos foot = lower.relative(dir);
+            BlockPos head = foot.above();
+            BlockPos ground = foot.below();
+            boolean footFree = level.getBlockState(foot).getCollisionShape(level, foot).isEmpty()
+                    && level.getFluidState(foot).isEmpty();
+            boolean headFree = level.getBlockState(head).getCollisionShape(level, head).isEmpty()
+                    && level.getFluidState(head).isEmpty();
+            boolean groundSolid = !level.getBlockState(ground).isAir()
+                    && level.getFluidState(ground).isEmpty();
+            if (footFree && headFree && groundSolid) {
+                return new net.minecraft.world.phys.Vec3(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5);
+            }
+        }
+        return new net.minecraft.world.phys.Vec3(lower.getX() + 0.5, lower.getY() + 2.0, lower.getZ() + 0.5);
     }
 
     private static boolean tryEjectFromCage(ServerLevel level, ServerPlayer captive, ServerPlayer owner) {
@@ -168,7 +191,8 @@ public final class CageLogic {
         }
         cage.setOccupant(null);
         syncCaged(occupant, false);
-        occupant.teleportTo(lowerPos.getX() + 0.5, lowerPos.getY() + 1.0, lowerPos.getZ() + 0.5);
+        net.minecraft.world.phys.Vec3 exit = safeExit(level, lowerPos);
+        occupant.teleportTo(exit.x, exit.y, exit.z);
         player.displayClientMessage(Component.translatable("slavemc.message.cage_ejected", occupant.getName()), true);
         return true;
     }
@@ -204,7 +228,8 @@ public final class CageLogic {
             cage.setOccupant(null);
             if (occupant != null) {
                 syncCaged(occupant, false);
-                occupant.teleportTo(lower.getX() + 0.5, lower.getY() + 1.0, lower.getZ() + 0.5);
+                net.minecraft.world.phys.Vec3 exit = safeExit(level, lower);
+                occupant.teleportTo(exit.x, exit.y, exit.z);
             }
         }
         level.removeBlock(lower.above(), false);

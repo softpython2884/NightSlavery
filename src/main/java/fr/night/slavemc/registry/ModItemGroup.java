@@ -29,6 +29,9 @@ public final class ModItemGroup {
                     output.accept(ModItems.SLAVE_CHAINS);
                     output.accept(ModItems.PRISONER_CHAINS);
                     output.accept(ModItems.FOOT_SHACKLES);
+                    output.accept(ModItems.SLAVE_VEST);
+                    output.accept(ModItems.PRISONER_VEST);
+                    output.accept(ModItems.SLAVE_COLLAR);
                     output.accept(ModItems.IRON_CHAIN);
                     output.accept(ModItems.ESCAPE_FILE);
                     output.accept(ModItems.WANTED_POSTER);

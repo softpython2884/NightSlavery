@@ -6,6 +6,7 @@ import fr.night.slavemc.registry.ModGameRules;
 import fr.night.slavemc.registry.ModItems;
 import fr.night.slavemc.state.CaptiveData;
 import fr.night.slavemc.state.CaptiveStateManager;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,6 +69,19 @@ public class EscapeFileItem extends Item {
             level.playSound(null, sp.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.6F, 0.9F);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        // Étincelles de limage aux chevilles, côté serveur → visibles par TOUT le monde.
+        if (level instanceof ServerLevel serverLevel && entity instanceof ServerPlayer player
+                && remainingUseDuration % 5 == 0) {
+            double fx = player.getX();
+            double fy = player.getY() + 0.25;
+            double fz = player.getZ();
+            serverLevel.sendParticles(ParticleTypes.CRIT, fx, fy, fz, 5, 0.18, 0.08, 0.18, 0.0);
+            serverLevel.sendParticles(ParticleTypes.SMOKE, fx, fy, fz, 1, 0.10, 0.04, 0.10, 0.0);
+        }
     }
 
     @Override
