@@ -95,6 +95,15 @@ public final class ForcedEquipment {
             if (isLocked(captive.getItemBySlot(EquipmentSlot.OFFHAND))) {
                 captive.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             }
+            // Purge toutes les copies verrouillées dupliquées dans l'inventaire (scroll de hotbar)
+            // → les bracelets disparaissent quand le captif n'est plus enchaîné.
+            var inventory = captive.getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                ItemStack slot = inventory.getItem(i);
+                if (slot.is(ModItems.MANACLES) && isLocked(slot)) {
+                    inventory.setItem(i, ItemStack.EMPTY);
+                }
+            }
         }
     }
 

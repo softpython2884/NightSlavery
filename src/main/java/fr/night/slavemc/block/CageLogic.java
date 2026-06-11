@@ -114,8 +114,9 @@ public final class CageLogic {
             return; // hors ligne : décompte en pause
         }
         CaptiveData data = CaptiveStateManager.get(occupant);
-        if (!data.isImprisoned()) {
-            cage.setOccupant(null); // libéré/asservi par un autre biais
+        if (!data.isCaptive()) {
+            cage.setOccupant(null); // libéré → on relâche
+            syncCaged(occupant, false);
             return;
         }
         double cx = pos.getX() + 0.5;
@@ -124,6 +125,14 @@ public final class CageLogic {
         if (!occupant.level().dimension().equals(serverLevel.dimension())
                 || occupant.distanceToSqr(cx, cy + 0.5, cz) > 2.25) {
             occupant.teleportTo(cx, cy, cz); // sécurité anti-glitch (les barreaux le retiennent déjà)
+        }
+        if (serverLevel.getGameTime() % 20L == 0L) {
+            syncCaged(occupant, true); // ré-affirme l'overlay barreaux (prisonnier OU esclave)
+        }
+        // Asservissement progressif : UNIQUEMENT les prisonniers. Un esclave est juste maintenu
+        // (le proprio le fait sortir au clic droit).
+        if (!data.isImprisoned()) {
+            return;
         }
         int required = serverLevel.getGameRules().get(ModGameRules.CAGE_CAPTURE_SECONDS) * 20;
         int ticks = cage.getCaptureTicks() + 1;
@@ -135,8 +144,9 @@ public final class CageLogic {
             if (owner != null) {
                 EnslavementService.enslave(serverLevel.getServer(), owner, occupant);
             }
+            net.minecraft.world.phys.Vec3 exit = safeExit(serverLevel, pos);
+            occupant.teleportTo(exit.x, exit.y, exit.z); // sort de la cage une fois esclave
         } else if (ticks % 20 == 0) {
-            syncCaged(occupant, true); // ré-affirme l'overlay (relog, etc.)
             occupant.displayClientMessage(Component.translatable("slavemc.message.caged_target",
                     (required - ticks) / 20), true);
         }
