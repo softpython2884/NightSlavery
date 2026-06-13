@@ -7,7 +7,12 @@
   "authors": [
     "Night"
   ],
-  "license": "All-Rights-Reserved",
+  "contact": {
+    "homepage": "https://github.com/softpython2884/NightSlavery",
+    "sources": "https://github.com/softpython2884/NightSlavery",
+    "issues": "https://github.com/softpython2884/NightSlavery/issues"
+  },
+  "license": "GPL-3.0-or-later",
   "environment": "*",
   "entrypoints": {
     "main": [

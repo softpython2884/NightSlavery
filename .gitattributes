@@ -1,0 +1,14 @@
+# Normalisation des fins de ligne — LF partout sauf scripts Windows
+* text=auto eol=lf
+
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+gradlew     text eol=lf
+*.sh        text eol=lf
+
+# Fichiers binaires (jamais convertis)
+*.png       binary
+*.jar       binary
+*.zip       binary
+*.ogg       binary
+*.nbt       binary

@@ -1,49 +1,105 @@
-# SlaveMC
+# NightSlave
 
-Mod Fabric pour **Minecraft 1.21.11** — système d'**esclaves / prisonniers / gardes** pour une survie privée, fortement inspiré du système d'esclavage de **Kenshi**.
+Mod **Fabric** pour **Minecraft 1.21.11** — un système complet d'**esclaves, prisonniers et gardes** pour serveur survie, fortement inspiré du système d'esclavage de **Kenshi**.
 
-> **Contexte** : mod de mécaniques RP pour un serveur survie privé entre potes. Permet de capturer des joueurs et des villageois, de les asservir (travail forcé), de les emprisonner, ou d'embaucher des villageois comme gardes ; le tout autour de chaînes, d'un boulet, d'une clé d'esclave et d'un sceptre de gestion.
+Capturez des joueurs et des villageois, faites-les travailler de force, enfermez-les, menez-les en laisse, donnez-leur des ordres… ou regardez-les s'évader et se rebeller.
 
-## État du projet
+> ⚙️ **Français uniquement** · pensé pour le **multijoueur** (logique 100 % serveur-autoritaire) · garde-fous anti-grief intégrés.
 
-🟡 **Phase de planification — aucun code écrit pour l'instant.**
-Ces documents constituent le plan complet, conçu pour être exécuté **en une seule longue session de code autonome**. Quand tu lances la session de build, commence par lire [`docs/ROADMAP.md`](docs/ROADMAP.md).
+---
 
-## Stack cible
+## ✨ Fonctionnalités
 
-| | |
+### Capture & K.O.
+- **Matraque** : assomme un joueur affaibli au lieu de le tuer. Un joueur à terre peut être **achevé** par une grosse blessure ou une chute — il n'est pas invincible.
+- **Porter** un joueur K.O. (**Ctrl + clic droit**) pour le traîner jusqu'à une cage.
+- **Fouille** d'un joueur à terre (clic droit main vide).
+
+### De prisonnier à esclave
+- **Chaînes** sur un joueur K.O. → **prisonnier** (cotte de mailles, **bracelets d'enchaînement**, mode Aventure, mains liées devant).
+- **Accroupi + clic droit sur une cage** → enferme le prisonnier le plus proche → **30 s** → **esclave**.
+- L'esclave porte un **collier**, un **plastron enchaîné**, des **fers aux pieds** (le « boulet ») — armure liée qui ne tombe pas à la mort.
+
+### La cage
+- Bloc **2 de haut**, barreaux ajourés, intérieur visible (overlay « barreaux » pour l'occupant).
+- **Verrouillée par clé** ; le propriétaire sort l'occupant d'un clic droit ; une **lime** force la cage (→ cage cassée, réparable avec des chaînes en fer).
+
+### Contrôle de l'esclave
+- **Sceptre de gestion** : menu complet (boulet, **gros boulet** qui fait *couler dans l'eau*, armes autorisées, laisse, distance max, ancre, inventaire, emprisonner/asservir, libérer) + **tableau de bord** de tous vos captifs.
+- **Chaîne en fer** : laisse / **file indienne** (lien visible).
+- **Ancre magnétite** : zone de liberté limitée.
+
+### Évasion
+- **Lime d'évasion** : l'esclave lime ses fers (étincelles visibles par tous). Plus rapide la nuit. Briser ses chaînes laisse **Faim + Faiblesse** (épuisé, vulnérable à la reprise).
+
+### Villageois (PNG)
+- Capture identique (matraque → chaînes → fers), avec **retour visuel** (étourdissement, nom flottant).
+- **Ouvrier** : tâches par ressource (miner bois/pierre/fer…, cultiver blé/patate…), coffres de **dépôt** et de **ravitaillement**.
+- **Ordres** (sceptre) : **Libre · Au pied · Reste ici**.
+- **Rébellion** : un ouvrier affamé et négligé finit par **briser ses chaînes et fuir** — rattrapez-le !
+- **Prisonnier** villageois (avis de recherche). *Les gardes sont délégués au mod **GuardVillagers**.*
+
+### Économie & marché
+- **Bloc marché** : revendez vos avis de recherche / captifs contre émeraudes, ou **achetez un esclave villageois** (clic droit avec des émeraudes).
+
+### Garde-fous serveur (anti-grief)
+Tout est réglable par **gamerules** : activer/désactiver l'esclavage des joueurs, durée maximale d'esclavage (auto-libération), prix d'un esclave, rayon des ancres, vitesse d'évasion, etc.
+
+---
+
+## 📦 Installation
+
+**Côté serveur ET côté client** (le mod gère aussi le rendu : textures, écrans, overlays).
+
+1. Installer **Fabric Loader** pour **Minecraft 1.21.11** → <https://fabricmc.net>
+2. Placer dans le dossier `mods/` :
+   - `nightslave-x.y.z.jar` (ce mod)
+   - **[Fabric API](https://modrinth.com/mod/fabric-api)** (pour 1.21.11)
+   - *(optionnel)* **[GuardVillagers](https://modrinth.com/mod/guard-villagers)** pour les gardes
+3. **Tout le monde** (serveur + joueurs) doit avoir **exactement les mêmes versions**.
+
+---
+
+## 🔨 Compiler depuis les sources
+
+Nécessite un **JDK 21+**.
+
+```bash
+git clone https://github.com/softpython2884/NightSlavery.git
+cd NightSlavery
+./gradlew build
+```
+
+Le jar se trouve dans **`build/libs/`** (prendre celui **sans** `-sources`).
+
+---
+
+## 🧪 Quelques recettes
+
+| Objet | Recette |
 |---|---|
-| Minecraft | **1.21.11** (déc. 2025, dernière version « classique » avant 26.1) |
-| Java | **21** (⚠️ non installé — voir prérequis) |
-| Fabric Loader | 0.18.x |
-| Fabric API | ~0.140.x+1.21.11 |
-| Fabric Loom | 1.14 |
-| Gradle | 8.14 ou 9.x (via wrapper) |
-| Mappings | **Mojang officielles** (`loom.officialMojangMappings()`) |
-| Langue (en jeu) | **Français uniquement** |
-| Distribution | CurseForge |
+| **Matraque** | Lingot de fer · Bâton · Cuir (en colonne) |
+| **Clé d'esclave** | Lingot d'or au-dessus de 2 lingots de fer |
+| **Cage** | 8 barreaux de fer autour d'une chaîne en fer |
+| **Sceptre** | Émeraude · Lingot de fer · Bâton |
+| **Magnétite** | Pierre + fer + éclat d'améthyste |
 
-ℹ️ **JDK 21 requis** (la machine n'a que 8 et 17) — **l'agent l'installe lui-même** au démarrage du build (téléchargements autorisés par l'utilisateur). Rien à préparer côté utilisateur. Voir [`docs/ROADMAP.md`](docs/ROADMAP.md) § Prérequis.
+---
 
-## Comment lire ce plan
+## 📖 Documentation technique
 
-Lire dans cet ordre :
+La conception détaillée vit dans [`docs/`](docs/) (game design, architecture, roadmap).
 
-1. **[`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md)** — *le QUOI* : toutes les mécaniques de jeu, objets, blocs, états, valeurs par défaut, côté joueur.
-2. **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** — *le COMMENT* : stack & fichiers de build, arborescence des packages, modèle de données, réseau, mixins, contrat de nommage canonique.
-3. **[`docs/ROADMAP.md`](docs/ROADMAP.md)** — *l'ORDRE* : la séquence de jalons (milestones) à construire, la vérification de chacun, et le **protocole d'exécution autonome**.
-4. **[`docs/PROGRESS.md`](docs/PROGRESS.md)** — *le SUIVI* : cases à cocher des 20 phases, à tenir à jour pendant le build (reprise après interruption).
+---
 
-Références détaillées (conception technique exhaustive, en anglais — la source de vérité pour le code) :
+## 📜 Licence
 
-- **[`docs/design/CORE_PLAYER_DESIGN.md`](docs/design/CORE_PLAYER_DESIGN.md)** — cœur + infrastructure + tout le côté joueur (KO, capture, restraint, sceptre, prison, évasion, objectifs).
-- **[`docs/design/ENTITY_ECONOMY_DESIGN.md`](docs/design/ENTITY_ECONOMY_DESIGN.md)** — IA des villageois (ouvrier/prisonnier/garde) + économie (marché, primes).
+Distribué sous **[GNU General Public License v3.0](LICENSE)** (GPL-3.0-or-later).
 
-## Résumé des fonctionnalités
+En résumé : libre d'utilisation, de modification et de redistribution, **à condition** de **créditer** le projet et de **garder vos versions modifiées également open source** sous la même licence.
 
-- **2 objets transversaux** : 🔑 Clé de l'esclave (1 par captif, libère / auto-libération) · 🪄 Sceptre d'esclave (menu de gestion individuel / de groupe + tableau de bord).
-- **2 états** : **Esclave** (travaille) vs **Prisonnier** (neutralisé), applicables aux **joueurs** et aux **villageois**.
-- **Joueur** : capture via K.O. → fouille → chaînes → cage 45 s → armure cuivre verrouillée + boulet (lenteur) ; suivre de force / file indienne ; évasion à la lime ; objectifs & regain de liberté ; prison totale + gestion du bouton « Quitter ».
-- **Villageois** : ouvrier (couper/miner/cultiver + dépôt en coffre + ravitaillement/énergie), prisonnier (génère patates ou avis de recherche), garde (rondes + combat melee/arc/arbalète).
-- **Économie** : marchand d'esclaves (vente/transfert contre émeraudes) + avis de recherche revendables.
-- **Bloc d'ancrage = Magnétite** (centre de zone + laisse-retour), **Cage** (capture & détention).
+---
+
+## 👤 Auteur
+
+**Night** ([@softpython2884](https://github.com/softpython2884))
